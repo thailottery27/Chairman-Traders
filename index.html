@@ -644,27 +644,27 @@
 
 
 
-    <!-- Firebase SDK + App Logic -->
+    <!-- Firebase Realtime Database SDK + App Logic -->
 
     <script type="module">
 
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 
-        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
 
-
-        // TODO: আপনার Firebase Console থেকে পাওয়া firebaseConfig এখানে বসান (admin.html-এর সাথে একই)
 
         const firebaseConfig = {
 
             apiKey: "YOUR_API_KEY",
 
-            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            authDomain: "chairman-traders.firebaseapp.com",
 
-            projectId: "YOUR_PROJECT_ID",
+            databaseURL: "https://chairman-traders-default-rtdb.firebaseio.com/",
 
-            storageBucket: "YOUR_PROJECT.appspot.com",
+            projectId: "chairman-traders",
+
+            storageBucket: "chairman-traders.appspot.com",
 
             messagingSenderId: "YOUR_SENDER_ID",
 
@@ -674,19 +674,19 @@
 
 
 
-        let db = null;
+        let rtdb = null;
 
         try {
 
-            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY" && firebaseConfig.databaseURL) {
 
                 const app = initializeApp(firebaseConfig);
 
-                db = getFirestore(app);
+                rtdb = getDatabase(app);
 
             }
 
-        } catch (e) { console.warn("Firebase not configured yet, using demo data.", e); }
+        } catch (e) { console.warn("Firebase RTDB init failed:", e); }
 
 
 
@@ -766,6 +766,34 @@
 
 
 
+        const LOCAL_KEY = 'ct_rtdb_cache_v1';
+
+        function loadLocalCache() {
+
+            try {
+
+                const raw = localStorage.getItem(LOCAL_KEY);
+
+                if (!raw) return;
+
+                const d = JSON.parse(raw);
+
+                if (d.settings) settings = { ...settings, ...d.settings };
+
+                if (Array.isArray(d.products) && d.products.length) products = d.products;
+
+                if (Array.isArray(d.heroSlides) && d.heroSlides.length) heroSlides = d.heroSlides;
+
+                if (Array.isArray(d.squareSlides) && d.squareSlides.length) squareSlides = d.squareSlides;
+
+                if (d.staticBottomImage) staticBottomImage = d.staticBottomImage;
+
+            } catch {}
+
+        }
+
+
+
         const formatBDT = (n) => '৳' + Number(n || 0).toLocaleString('en-US');
 
         function calcEmi(amount, tenure) {
@@ -786,19 +814,31 @@
 
 
 
-        if (db) {
+        loadLocalCache();
 
-            onSnapshot(collection(db, 'products'), snap => {
 
-                if (!snap.empty) { products = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderProducts(); }
+
+        if (rtdb) {
+
+            onValue(ref(rtdb, 'products'), snap => {
+
+                const val = snap.val();
+
+                if (val) {
+
+                    products = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+
+                    renderProducts();
+
+                }
 
             });
 
-            onSnapshot(doc(db, 'config', 'storefront'), snap => {
+            onValue(ref(rtdb, 'config/storefront'), snap => {
 
-                if (snap.exists()) {
+                const data = snap.val();
 
-                    const data = snap.data();
+                if (data) {
 
                     if (data.settings) settings = { ...settings, ...data.settings };
 
@@ -1096,13 +1136,13 @@
 
             const res = document.getElementById('track-order-result');
 
-            if (!db) { res.innerHTML = `<div class="p-3 bg-amber-50 rounded-xl border text-amber-800">Firebase কনফিগার করার পর লাইভ অর্ডার ট্র্যাক করা যাবে।</div>`; return; }
+            if (!rtdb) { res.innerHTML = `<div class="p-3 bg-amber-50 rounded-xl border text-amber-800">Firebase apiKey বসানোর পর লাইভ অর্ডার ট্র্যাক করা যাবে।</div>`; return; }
 
-            const snap = await getDoc(doc(db, 'orders', id));
+            const snap = await get(ref(rtdb, `orders/${id}`));
 
             if (!snap.exists()) { res.innerHTML = `<div class="p-3 bg-red-50 text-red-700 rounded-xl">Order "${id}" not found.</div>`; return; }
 
-            const o = snap.data();
+            const o = snap.val();
 
             res.innerHTML = `<div class="p-3 bg-slate-50 rounded-xl border space-y-1"><div><strong>${o.id}</strong> — <span class="font-bold text-marcel">${o.status}</span></div><div>${o.customerName} (${o.phone})</div><div>Total: <strong>${formatBDT(o.total)}</strong></div><div>Payment: <strong>${o.payment}</strong></div></div>`;
 
@@ -1238,7 +1278,7 @@
 
             };
 
-            if (db) await setDoc(doc(db, 'orders', order.id), order);
+            if (rtdb) await set(ref(rtdb, `orders/${order.id}`), order);
 
             cart = []; updateCartUI(); toggleCartDrawer(false);
 
