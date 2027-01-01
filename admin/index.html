@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Panel | Chairman Traders - Marcel Showroom</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+
+        tailwind.config = {
+
+            theme: {
+
+                extend: {
+
+                    colors: { marcel: { DEFAULT: '#D32F2F', dark: '#B71C1C', light: '#FFEBEE' }, slateDark: '#0F172A' },
+
+                    fontFamily: { sans: ['Inter', 'Hind Siliguri', 'sans-serif'] }
+
+                }
+
+            }
+
+        }
+
+    </script>
+
+    <style>
+
+        body { font-family: 'Inter', 'Hind Siliguri', sans-serif; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .animate-fade-in-up { animation: fadeInUp 0.28s ease-out forwards; }
+
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+        .ai-btn-gradient { background: linear-gradient(90deg, #4f46e5, #7c3aed, #d32f2f, #4f46e5); background-size: 300% 100%; animation: shimmer 5s linear infinite; }
+
+        @media print {
+
+            body * { visibility: hidden; }
+
+            #invoice-print-area, #invoice-print-area * { visibility: visible; }
+
+            #invoice-print-area { position: fixed; inset: 0; background: #fff; padding: 24px; }
+
+        }
+
+    </style>
+
+</head>
+
+<body class="bg-slate-100 min-h-screen flex flex-col lg:flex-row text-slate-800">
+
+    <!-- Toast Container -->
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[140] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+
+
+    <!-- Sidebar -->
+
+    <aside class="w-full lg:w-64 bg-slateDark text-white flex flex-col shrink-0 lg:min-h-screen shadow-xl z-30">
+
+        <div class="p-4 border-b border-slate-700/80 flex items-center gap-2.5">
+
+            <div id="admin-logo-box" class="w-9 h-9 rounded-lg bg-marcel flex items-center justify-center font-extrabold text-white overflow-hidden shrink-0">CT</div>
+
+            <div>
+
+                <div class="font-bold text-sm leading-tight">Chairman Traders</div>
+
+                <div class="text-[10px] text-red-400 font-medium">Admin Panel v2 (Firebase)</div>
+
+            </div>
+
+        </div>
+
+        <nav class="flex lg:flex-col overflow-x-auto lg:overflow-visible p-2.5 gap-1 flex-1">
+
+            <button onclick="switchAdminTab('dashboard')" data-admin-tab="dashboard" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-marcel text-white shadow-sm"><i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard</button>
+
+            <button onclick="switchAdminTab('banners')" data-admin-tab="banners" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-images w-5 text-center text-sky-400"></i> Banners & Sliders</button>
+
+            <button onclick="switchAdminTab('add-product')" data-admin-tab="add-product" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-circle-plus w-5 text-center text-violet-400"></i> Add Product (AI)</button>
+
+            <button onclick="switchAdminTab('manage-products')" data-admin-tab="manage-products" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-boxes-stacked w-5 text-center"></i> Product List</button>
+
+            <button onclick="switchAdminTab('orders')" data-admin-tab="orders" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-receipt w-5 text-center"></i> Orders <span id="admin-orders-badge" class="ml-auto bg-red-500/20 text-red-300 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
+
+            <button onclick="switchAdminTab('settings')" data-admin-tab="settings" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-gear w-5 text-center text-amber-400"></i> Settings & Backup</button>
+
+        </nav>
+
+        <div class="p-3 border-t border-slate-700/80 space-y-2">
+
+            <div id="firebase-status" class="text-[10px] px-2.5 py-1.5 rounded-lg bg-slate-800 text-amber-300 flex items-center gap-1.5">
+
+                <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Firebase: Demo Mode
+
+            </div>
+
+            <a href="/" class="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white py-2 px-4 rounded-xl text-xs sm:text-sm font-semibold transition"><i class="fa-solid fa-store"></i> Back to Storefront</a>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- Main Area -->
+
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <header class="bg-white border-b border-slate-200 px-5 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-20">
+
+            <div>
+
+                <h1 id="admin-page-title" class="text-base sm:text-xl font-bold text-slateDark">Dashboard Overview</h1>
+
+                <p class="text-[11px] text-slate-500">Chairman Traders, Chowmuhani Bazar, Saidpur, Nilphamari</p>
+
+            </div>
+
+            <button onclick="switchAdminTab('add-product')" class="bg-marcel hover:bg-marcel-dark text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition"><i class="fa-solid fa-plus mr-1"></i> New Product</button>
+
+        </header>
+
+
+
+        <main class="p-4 sm:p-6 flex-1 overflow-y-auto">
+
+            <!-- 1. DASHBOARD -->
+
+            <div id="admin-tab-dashboard" class="space-y-5 animate-fade-in-up">
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-[11px] font-semibold text-slate-500 uppercase">Total Products</div><div id="metric-total-products" class="text-2xl font-extrabold text-slateDark mt-1">0</div></div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-[11px] font-semibold text-slate-500 uppercase">Total Orders</div><div id="metric-total-orders" class="text-2xl font-extrabold text-blue-600 mt-1">0</div></div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-[11px] font-semibold text-slate-500 uppercase">Total Revenue</div><div id="metric-total-revenue" class="text-2xl font-extrabold text-emerald-600 mt-1">৳0</div></div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm"><div class="text-[11px] font-semibold text-slate-500 uppercase">Low Stock (&le;5)</div><div id="metric-low-stock" class="text-2xl font-extrabold text-amber-600 mt-1">0</div></div>
+
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                    <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between"><h3 class="font-bold text-sm text-slateDark">Recent Orders</h3><button onclick="switchAdminTab('orders')" class="text-xs font-semibold text-marcel hover:underline">View All</button></div>
+
+                    <div class="overflow-x-auto">
+
+                        <table class="w-full text-left text-xs sm:text-sm">
+
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase"><tr><th class="px-4 py-2.5">Order ID</th><th class="px-4 py-2.5">Customer</th><th class="px-4 py-2.5">Total</th><th class="px-4 py-2.5">Status</th></tr></thead>
+
+                            <tbody id="dashboard-recent-orders" class="divide-y divide-slate-100"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- 2. BANNERS & SLIDERS -->
+
+            <div id="admin-tab-banners" class="hidden max-w-5xl mx-auto space-y-6 animate-fade-in-up">
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+                    <!-- Top-Right Animated Image Slider -->
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                        <div class="bg-slate-50 border-b px-5 py-3.5">
+
+                            <h2 class="text-sm sm:text-base font-bold text-slateDark"><i class="fa-solid fa-images text-sky-600 mr-1.5"></i> Image Slider (Top Right - Animated)</h2>
+
+                            <p class="text-[11px] text-slate-500">Add multiple images via URL or device upload.</p>
+
+                        </div>
+
+                        <div class="p-4 space-y-3">
+
+                            <form id="add-square-form" onsubmit="handleAddSquareSlide(event)" class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-dashed border-slate-300">
+
+                                <input type="file" id="square-file" accept="image/*" multiple onchange="previewSquareSlideFiles(event)" class="w-full text-xs border border-slate-300 rounded-xl p-1.5 bg-white">
+
+                                <div id="square-file-status" class="text-[10px] text-emerald-700"></div>
+
+                                <input type="text" id="square-url" placeholder="Or paste Image URL (https://...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-marcel">
+
+                                <input type="text" id="square-caption" placeholder="Caption (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-marcel">
+
+                                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-4 rounded-xl text-xs shadow transition"><i class="fa-solid fa-plus mr-1"></i> Add to Slider</button>
+
+                            </form>
+
+                            <div id="admin-square-list" class="grid grid-cols-2 gap-2.5"></div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- Bottom-Right Static Image -->
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                        <div class="bg-slate-50 border-b px-5 py-3.5">
+
+                            <h2 class="text-sm sm:text-base font-bold text-slateDark"><i class="fa-solid fa-image text-indigo-600 mr-1.5"></i> Single Image (Bottom Right - Static)</h2>
+
+                            <p class="text-[11px] text-slate-500">One fixed image with no animation.</p>
+
+                        </div>
+
+                        <div class="p-4 space-y-3">
+
+                            <form id="static-bottom-form" onsubmit="handleSaveStaticBottomImage(event)" class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-dashed border-slate-300">
+
+                                <input type="file" id="static-bottom-file" accept="image/*" onchange="previewStaticBottomFile(event)" class="w-full text-xs border border-slate-300 rounded-xl p-1.5 bg-white">
+
+                                <div id="static-bottom-file-status" class="text-[10px] text-emerald-700"></div>
+
+                                <input type="text" id="static-bottom-url" placeholder="Or paste Image URL (https://...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-marcel">
+
+                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-xl text-xs shadow transition"><i class="fa-solid fa-floppy-disk mr-1"></i> Save Static Image</button>
+
+                            </form>
+
+                            <div class="rounded-xl border overflow-hidden bg-slateDark aspect-[4/3] max-w-[240px] mx-auto">
+
+                                <img id="admin-static-bottom-preview" src="" alt="Static Preview" class="w-full h-full object-cover">
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- Main Big Hero Banner -->
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                    <div class="bg-slate-50 border-b px-5 py-3.5"><h2 class="text-base font-bold text-slateDark"><i class="fa-solid fa-panorama text-marcel mr-1.5"></i> Main Hero Banner (Left Black Mask + Right Product)</h2></div>
+
+                    <div class="p-5 space-y-4">
+
+                        <form id="add-hero-slide-form" onsubmit="handleAddHeroSlide(event)" class="space-y-3 bg-slate-900 text-white p-4 rounded-xl">
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+                                <input type="text" id="hero-title" required placeholder="Title / Product Name *" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs outline-none">
+
+                                <input type="text" id="hero-badge" placeholder="Badge (e.g. Cash & Easy EMI)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs outline-none">
+
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+
+                                <input type="text" id="hero-desc" placeholder="Short description" class="md:col-span-2 w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs outline-none">
+
+                                <input type="text" id="hero-price" placeholder="Price text (e.g. ৳36,990)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs outline-none">
+
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+
+                                <input type="text" id="hero-url" placeholder="Image URL (https://...)" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs outline-none">
+
+                                <input type="file" id="hero-slide-file" accept="image/*" onchange="previewHeroSlideFile(event)" class="w-full text-xs border border-slate-700 rounded-xl p-1.5 bg-slate-800 text-slate-200">
+
+                                <button type="submit" class="w-full bg-marcel hover:bg-marcel-dark text-white font-bold py-2.5 rounded-xl text-xs shadow transition"><i class="fa-solid fa-plus mr-1"></i> Add Hero Banner</button>
+
+                            </div>
+
+                        </form>
+
+                        <div id="admin-hero-slides-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- 3. ADD PRODUCT (AI) -->
+
+            <div id="admin-tab-add-product" class="hidden max-w-4xl mx-auto animate-fade-in-up">
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                    <div class="bg-slate-50 border-b px-5 py-3.5"><h2 class="text-base font-bold text-slateDark"><i class="fa-solid fa-circle-plus text-marcel mr-1.5"></i> Add New Product</h2></div>
+
+                    <form id="add-product-form" onsubmit="handleAddProduct(event)" class="p-5 space-y-4">
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                            <div><label class="block text-xs font-semibold mb-1">Product Name *</label><input type="text" id="prod-name" required placeholder="e.g. Marcel 250L Fridge" class="w-full px-3 py-2 rounded-xl border text-sm"></div>
+
+                            <div><label class="block text-xs font-semibold mb-1">Model Number</label><input type="text" id="prod-model" placeholder="e.g. WFE-250D-GD" class="w-full px-3 py-2 rounded-xl border text-sm"></div>
+
+                            <div><label class="block text-xs font-semibold mb-1">Category *</label>
+
+                                <select id="prod-category" class="w-full px-3 py-2 rounded-xl border bg-white text-sm">
+
+                                    <option>Refrigerator</option><option>Freezer</option><option>LED TV</option><option>Air Conditioner</option><option>Washing Machine</option><option>Microwave Oven</option><option>Blender</option><option>Rice Cooker</option><option>Ceiling Fan</option><option>Home Appliances</option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                            <div><label class="block text-xs font-semibold mb-1">Price (BDT) *</label><input type="number" id="prod-price" required min="1" class="w-full px-3 py-2 rounded-xl border text-sm"></div>
+
+                            <div><label class="block text-xs font-semibold mb-1">Stock *</label><input type="number" id="prod-stock" required min="0" value="10" class="w-full px-3 py-2 rounded-xl border text-sm"></div>
+
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                            <div><label class="block text-xs font-semibold mb-1">Image URLs (one per line)</label><textarea id="prod-images" rows="2" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
+
+                            <div><label class="block text-xs font-semibold mb-1">Or Upload Images (Multiple)</label><input type="file" id="prod-files" accept="image/*" multiple onchange="handleUploadedFiles(event)" class="w-full text-xs border rounded-xl p-2 bg-slate-50"><div id="uploaded-preview-count" class="text-[11px] text-emerald-700 mt-1"></div></div>
+
+                        </div>
+
+                        <div class="bg-gradient-to-r from-indigo-50 via-purple-50 to-red-50 border border-indigo-200 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+
+                            <div><h4 class="font-bold text-slateDark text-xs sm:text-sm"><i class="fa-solid fa-wand-magic-sparkles text-violet-600 mr-1"></i> AI Auto-Generate English A-Z Specs</h4><p class="text-[11px] text-slate-600">Generates detailed English description, full technical specifications & warranty.</p></div>
+
+                            <button type="button" onclick="generateProductDetailsWithAI()" class="ai-btn-gradient text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow shrink-0"><i class="fa-solid fa-sparkles mr-1"></i> Generate English Specs</button>
+
+                        </div>
+
+                        <div><label class="block text-xs font-semibold mb-1">Description</label><textarea id="prod-desc" rows="2" class="w-full px-3 py-2 rounded-xl border text-sm"></textarea></div>
+
+                        <div><label class="block text-xs font-semibold mb-1">Specifications (one per line)</label><textarea id="prod-specs" rows="5" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
+
+                        <div><label class="block text-xs font-semibold mb-1">Warranty</label><input type="text" id="prod-warranty" class="w-full px-3 py-2 rounded-xl border text-sm"></div>
+
+                        <label class="flex items-center gap-2.5 bg-slate-900 text-white p-3.5 rounded-xl cursor-pointer">
+
+                            <input type="checkbox" id="prod-feature-hero" class="w-4 h-4 accent-marcel">
+
+                            <div class="text-xs font-bold"><i class="fa-solid fa-star text-yellow-400 mr-1"></i> Also feature this product in the Main Hero Banner</div>
+
+                        </label>
+
+                        <div class="flex justify-end gap-2 pt-2 border-t">
+
+                            <button type="reset" onclick="uploadedImagesBuffer=[]" class="px-4 py-2 rounded-xl border text-xs font-semibold">Reset</button>
+
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-marcel hover:bg-marcel-dark text-white text-xs sm:text-sm font-bold shadow">Publish Product</button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- 4. PRODUCT LIST -->
+
+            <div id="admin-tab-manage-products" class="hidden space-y-4 animate-fade-in-up">
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                    <div class="overflow-x-auto">
+
+                        <table class="w-full text-left text-xs sm:text-sm">
+
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b"><tr><th class="px-4 py-3">Product</th><th class="px-4 py-3">Category</th><th class="px-4 py-3">Price</th><th class="px-4 py-3">Stock</th><th class="px-4 py-3 text-right">Action</th></tr></thead>
+
+                            <tbody id="admin-products-tbody" class="divide-y divide-slate-100"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- 5. ORDERS -->
+
+            <div id="admin-tab-orders" class="hidden space-y-4 animate-fade-in-up">
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                    <div class="overflow-x-auto">
+
+                        <table class="w-full text-left text-xs sm:text-sm">
+
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b"><tr><th class="px-4 py-3">Order ID</th><th class="px-4 py-3">Customer</th><th class="px-4 py-3">Items</th><th class="px-4 py-3">Total & Payment</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Invoice</th></tr></thead>
+
+                            <tbody id="admin-orders-tbody" class="divide-y divide-slate-100"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- 6. SETTINGS & BACKUP -->
+
+            <div id="admin-tab-settings" class="hidden max-w-3xl mx-auto space-y-5 animate-fade-in-up">
+
+                <form id="settings-form" onsubmit="handleSaveSettings(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+                    <div class="bg-slate-50 border-b px-5 py-3.5"><h2 class="text-base font-bold text-slateDark"><i class="fa-solid fa-gear text-marcel mr-1.5"></i> Showroom, Logo, EMI & Payment Settings</h2></div>
+
+                    <div class="p-5 space-y-4 text-xs sm:text-sm">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                            <div><label class="block text-xs font-semibold mb-1">Highlight Offer Banner</label><input type="text" id="set-offer" required class="w-full px-3 py-2 rounded-xl border"></div>
+
+                            <div><label class="block text-xs font-semibold mb-1">Custom Logo URL (replaces CT)</label><input type="text" id="set-logo-url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border"></div>
+
+                        </div>
+
+                        <div><label class="block text-xs font-semibold mb-1">Showroom Address</label><input type="text" id="set-address" required class="w-full px-3 py-2 rounded-xl border"></div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                            <div><label class="block text-xs font-semibold mb-1">Phone</label><input type="text" id="set-phone" required class="w-full px-3 py-2 rounded-xl border"></div>
+
+                            <div><label class="block text-xs font-semibold mb-1">Email</label><input type="email" id="set-email" required class="w-full px-3 py-2 rounded-xl border"></div>
+
+                            <div><label class="block text-xs font-semibold mb-1">Facebook URL</label><input type="url" id="set-fb" required class="w-full px-3 py-2 rounded-xl border"></div>
+
+                            <div><label class="block text-xs font-semibold mb-1">WhatsApp Number</label><input type="text" id="set-wa" required class="w-full px-3 py-2 rounded-xl border"></div>
+
+                        </div>
+
+
+
+                        <!-- EMI Control -->
+
+                        <div class="pt-3 border-t space-y-2">
+
+                            <div class="font-bold text-indigo-700"><i class="fa-solid fa-calculator mr-1"></i> EMI Control (Down Payment % & Service Charge %)</div>
+
+                            <div class="grid grid-cols-3 gap-2 text-xs">
+
+                                <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200"><div class="font-bold mb-1">3 Months</div>DP % <input id="emi-dp-3" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white">SC % <input id="emi-sc-3" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white"></div>
+
+                                <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200"><div class="font-bold mb-1">6 Months</div>DP % <input id="emi-dp-6" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white">SC % <input id="emi-sc-6" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white"></div>
+
+                                <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200"><div class="font-bold mb-1">12 Months</div>DP % <input id="emi-dp-12" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white">SC % <input id="emi-sc-12" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white"></div>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <!-- bKash & Nagad Payment Settings -->
+
+                        <div class="pt-3 border-t grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+
+                            <div class="bg-pink-50 border border-pink-200 p-3 rounded-xl space-y-2">
+
+                                <div class="font-bold text-pink-700 flex justify-between"><span>bKash Settings</span><button type="button" onclick="generateBanglaMfsInstruction('bkash')" class="underline text-[11px]">AI বাংলা ইন্সট্রাকশন</button></div>
+
+                                <input id="set-bkash-num" placeholder="bKash Number" class="w-full px-2.5 py-1.5 rounded border bg-white">
+
+                                <select id="set-bkash-type" class="w-full px-2.5 py-1.5 rounded border bg-white"><option value="Personal">Personal (Send Money)</option><option value="Agent">Agent (Cash Out)</option></select>
+
+                                <input id="set-bkash-logo" placeholder="bKash Logo URL (optional)" class="w-full px-2.5 py-1.5 rounded border bg-white">
+
+                                <textarea id="set-bkash-inst" rows="3" placeholder="Bangla payment instructions..." class="w-full px-2.5 py-1.5 rounded border bg-white"></textarea>
+
+                            </div>
+
+                            <div class="bg-orange-50 border border-orange-200 p-3 rounded-xl space-y-2">
+
+                                <div class="font-bold text-orange-700 flex justify-between"><span>Nagad Settings</span><button type="button" onclick="generateBanglaMfsInstruction('nagad')" class="underline text-[11px]">AI বাংলা ইন্সট্রাকশন</button></div>
+
+                                <input id="set-nagad-num" placeholder="Nagad Number" class="w-full px-2.5 py-1.5 rounded border bg-white">
+
+                                <select id="set-nagad-type" class="w-full px-2.5 py-1.5 rounded border bg-white"><option value="Personal">Personal (Send Money)</option><option value="Agent">Agent (Cash Out)</option></select>
+
+                                <input id="set-nagad-logo" placeholder="Nagad Logo URL (optional)" class="w-full px-2.5 py-1.5 rounded border bg-white">
+
+                                <textarea id="set-nagad-inst" rows="3" placeholder="Bangla payment instructions..." class="w-full px-2.5 py-1.5 rounded border bg-white"></textarea>
+
+                            </div>
+
+                        </div>
+
+
+
+                        <button type="submit" class="w-full bg-marcel hover:bg-marcel-dark text-white font-bold py-2.5 rounded-xl text-sm shadow">Save All Live Settings to Firebase</button>
+
+                    </div>
+
+                </form>
+
+
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+
+                    <h3 class="font-bold text-sm text-slateDark"><i class="fa-solid fa-database text-indigo-600 mr-1.5"></i> Backup & Restore (JSON)</h3>
+
+                    <div class="flex flex-wrap gap-2">
+
+                        <button type="button" onclick="exportBackupJSON()" class="px-4 py-2 rounded-xl bg-slateDark text-white text-xs font-bold"><i class="fa-solid fa-download mr-1"></i> Export JSON</button>
+
+                        <label class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer hover:bg-slate-50"><i class="fa-solid fa-upload mr-1"></i> Import JSON <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden"></label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+
+    <!-- Edit Product Modal -->
+
+    <div id="edit-product-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/60 p-4">
+
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+
+            <div class="bg-slateDark text-white px-5 py-3.5 flex items-center justify-between">
+
+                <h3 class="font-bold text-sm sm:text-base"><i class="fa-solid fa-pen-to-square text-amber-400 mr-1.5"></i> Edit Product</h3>
+
+                <button onclick="closeEditProductModal()"><i class="fa-solid fa-xmark"></i></button>
+
+            </div>
+
+            <form onsubmit="handleSaveEditedProduct(event)" class="p-5 space-y-3 text-xs sm:text-sm">
+
+                <input type="hidden" id="edit-prod-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                    <div><label class="block text-xs font-semibold mb-1">Name *</label><input type="text" id="edit-prod-name" required class="w-full px-3 py-2 rounded-xl border"></div>
+
+                    <div><label class="block text-xs font-semibold mb-1">Model</label><input type="text" id="edit-prod-model" class="w-full px-3 py-2 rounded-xl border"></div>
+
+                    <div><label class="block text-xs font-semibold mb-1">Price (BDT) *</label><input type="number" id="edit-prod-price" required class="w-full px-3 py-2 rounded-xl border"></div>
+
+                    <div><label class="block text-xs font-semibold mb-1">Stock *</label><input type="number" id="edit-prod-stock" required class="w-full px-3 py-2 rounded-xl border"></div>
+
+                </div>
+
+                <div><label class="block text-xs font-semibold mb-1">Image URLs (one per line)</label><textarea id="edit-prod-images" rows="2" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
+
+                <div><label class="block text-xs font-semibold mb-1">Description</label><textarea id="edit-prod-desc" rows="2" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
+
+                <div><label class="block text-xs font-semibold mb-1">Specifications (one per line)</label><textarea id="edit-prod-specs" rows="4" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
+
+                <div><label class="block text-xs font-semibold mb-1">Warranty</label><input type="text" id="edit-prod-warranty" class="w-full px-3 py-2 rounded-xl border text-xs"></div>
+
+                <div class="flex justify-end gap-2 pt-2">
+
+                    <button type="button" onclick="closeEditProductModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold">Cancel</button>
+
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-marcel text-white text-xs font-bold">Save Changes</button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- Printable Invoice Modal -->
+
+    <div id="invoice-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/60 p-4">
+
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl">
+
+            <div id="invoice-print-area" class="space-y-3 text-xs sm:text-sm">
+
+                <div class="flex justify-between border-b pb-2">
+
+                    <div><div class="font-extrabold text-lg text-marcel">Chairman Traders</div><div class="text-xs text-slate-500">Authorized Marcel Showroom • Saidpur</div></div>
+
+                    <div class="text-right"><div id="inv-id" class="font-bold"></div><div id="inv-date" class="text-xs text-slate-500"></div></div>
+
+                </div>
+
+                <div id="inv-customer"></div>
+
+                <table class="w-full text-left border-y text-xs"><thead><tr><th class="py-1.5">Item</th><th>Qty</th><th class="text-right">Price</th></tr></thead><tbody id="inv-items"></tbody></table>
+
+                <div class="flex justify-between font-extrabold text-base"><span>Total</span><span id="inv-total" class="text-marcel"></span></div>
+
+            </div>
+
+            <div class="flex justify-end gap-2 mt-4">
+
+                <button onclick="document.getElementById('invoice-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border text-xs font-bold">Close</button>
+
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slateDark text-white text-xs font-bold">Print</button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <script type="module">
+
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+        import { getFirestore, doc, setDoc, deleteDoc, updateDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+
+
+        // TODO: index.html-এর একই firebaseConfig এখানে বসান
+
+        const firebaseConfig = {
+
+            apiKey: "YOUR_API_KEY",
+
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+
+            projectId: "YOUR_PROJECT_ID",
+
+            storageBucket: "YOUR_PROJECT.appspot.com",
+
+            messagingSenderId: "YOUR_SENDER_ID",
+
+            appId: "YOUR_APP_ID"
+
+        };
+
+
+
+        let db = null;
+
+        try {
+
+            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+
+                db = getFirestore(initializeApp(firebaseConfig));
+
+                const st = document.getElementById('firebase-status');
+
+                st.className = 'text-[10px] px-2.5 py-1.5 rounded-lg bg-emerald-900/60 text-emerald-300 flex items-center gap-1.5';
+
+                st.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Firebase: Connected';
+
+            }
+
+        } catch (e) { console.warn(e); }
+
+
+
+        let settings = {
+
+            logoUrl: '', offerBanner: 'Special Offer: Easy EMI & Cash Discount at Chairman Traders, Saidpur!',
+
+            address: 'Chairman Traders, Chowmuhani Bazar, Saidpur, Nilphamari', phone: '+880 1700-000000',
+
+            email: 'chairmantraders.marcel@gmail.com', fbUrl: 'https://facebook.com', waNumber: '8801700000000',
+
+            emi: { 3: { dp: 25, sc: 0 }, 6: { dp: 20, sc: 0 }, 12: { dp: 15, sc: 5 } },
+
+            mfs: {
+
+                bkash: { number: '01700000000', type: 'Personal', logo: '', instruction: 'bKash-এ Send Money করে TrxID নিচে দিন।' },
+
+                nagad: { number: '01700000000', type: 'Personal', logo: '', instruction: 'Nagad-এ Send Money করে TrxID নিচে দিন।' }
+
+            }
+
+        };
+
+        let products = [], orders = [], heroSlides = [], squareSlides = [], staticBottomImage = 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80';
+
+        window.uploadedImagesBuffer = [];
+
+        let squareUploadBuffer = [], staticBottomUploadBuffer = '', heroSlideUploadBuffer = '';
+
+
+
+        const formatBDT = (n) => '৳' + Number(n || 0).toLocaleString('en-US');
+
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+
+        const statusClass = (st) => st === 'Delivered' ? 'bg-emerald-100 text-emerald-700' : st === 'Processing' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700';
+
+
+
+        if (db) {
+
+            onSnapshot(collection(db, 'products'), snap => {
+
+                products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                renderAll();
+
+            });
+
+            onSnapshot(collection(db, 'orders'), snap => {
+
+                orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                renderAll();
+
+            });
+
+            onSnapshot(doc(db, 'config', 'storefront'), snap => {
+
+                if (snap.exists()) {
+
+                    const data = snap.data();
+
+                    if (data.settings) settings = { ...settings, ...data.settings };
+
+                    if (Array.isArray(data.heroSlides)) heroSlides = data.heroSlides;
+
+                    if (Array.isArray(data.squareSlides)) squareSlides = data.squareSlides;
+
+                    if (data.staticBottomImage) staticBottomImage = data.staticBottomImage;
+
+                    populateSettingsForm();
+
+                    renderAdminBannerLists();
+
+                }
+
+            });
+
+        }
+
+
+
+        async function saveConfigToCloud() {
+
+            if (!db) return showToast('Demo mode: Add Firebase config to save live', 'warning');
+
+            await setDoc(doc(db, 'config', 'storefront'), { settings, heroSlides, squareSlides, staticBottomImage }, { merge: true });
+
+        }
+
+
+
+        window.switchAdminTab = (tab) => {
+
+            ['dashboard', 'banners', 'add-product', 'manage-products', 'orders', 'settings'].forEach(t => {
+
+                document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+
+            });
+
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+
+                btn.className = btn.dataset.adminTab === tab
+
+                    ? 'admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-marcel text-white shadow-sm'
+
+                    : 'admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white';
+
+            });
+
+            const titles = { dashboard: 'Dashboard Overview', banners: 'Banners & Sliders Management', 'add-product': 'Add Product (AI Assisted)', 'manage-products': 'Product List Management', orders: 'Customer Orders', settings: 'Showroom Settings & Backup' };
+
+            document.getElementById('admin-page-title').textContent = titles[tab];
+
+            if (tab === 'banners') renderAdminBannerLists();
+
+        };
+
+
+
+        function populateSettingsForm() {
+
+            setVal('set-offer', settings.offerBanner);
+
+            setVal('set-logo-url', settings.logoUrl);
+
+            setVal('set-address', settings.address);
+
+            setVal('set-phone', settings.phone);
+
+            setVal('set-email', settings.email);
+
+            setVal('set-fb', settings.fbUrl);
+
+            setVal('set-wa', settings.waNumber);
+
+            [3, 6, 12].forEach(m => {
+
+                setVal(`emi-dp-${m}`, settings.emi?.[m]?.dp ?? 20);
+
+                setVal(`emi-sc-${m}`, settings.emi?.[m]?.sc ?? 0);
+
+            });
+
+            setVal('set-bkash-num', settings.mfs?.bkash?.number);
+
+            setVal('set-bkash-type', settings.mfs?.bkash?.type || 'Personal');
+
+            setVal('set-bkash-logo', settings.mfs?.bkash?.logo);
+
+            setVal('set-bkash-inst', settings.mfs?.bkash?.instruction);
+
+            setVal('set-nagad-num', settings.mfs?.nagad?.number);
+
+            setVal('set-nagad-type', settings.mfs?.nagad?.type || 'Personal');
+
+            setVal('set-nagad-logo', settings.mfs?.nagad?.logo);
+
+            setVal('set-nagad-inst', settings.mfs?.nagad?.instruction);
+
+            const logoBox = document.getElementById('admin-logo-box');
+
+            if (logoBox) logoBox.innerHTML = settings.logoUrl ? `<img src="${settings.logoUrl}" class="w-full h-full object-contain bg-white p-0.5">` : 'CT';
+
+        }
+
+
+
+        function renderAll() {
+
+            document.getElementById('metric-total-products').textContent = products.length;
+
+            document.getElementById('metric-total-orders').textContent = orders.length;
+
+            document.getElementById('metric-total-revenue').textContent = formatBDT(orders.reduce((s, o) => s + (o.total || 0), 0));
+
+            document.getElementById('metric-low-stock').textContent = products.filter(p => p.stock <= 5).length;
+
+            document.getElementById('admin-orders-badge').textContent = orders.length;
+
+
+
+            document.getElementById('dashboard-recent-orders').innerHTML = orders.slice(0, 5).map(o =>
+
+                `<tr><td class="px-4 py-2.5 font-bold">${o.id}</td><td class="px-4 py-2.5">${o.customerName} (${o.phone})</td><td class="px-4 py-2.5 font-bold text-marcel">${formatBDT(o.total)}</td><td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${statusClass(o.status)}">${o.status}</span></td></tr>`
+
+            ).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400 text-xs">No orders yet.</td></tr>';
+
+
+
+            document.getElementById('admin-products-tbody').innerHTML = products.map(p =>
+
+                `<tr><td class="px-4 py-2.5 font-bold">${p.name}</td><td class="px-4 py-2.5 text-xs">${p.category}</td><td class="px-4 py-2.5 font-bold text-marcel">${formatBDT(p.price)}</td><td class="px-4 py-2.5 font-bold">${p.stock}</td><td class="px-4 py-2.5 text-right space-x-2"><button onclick="openEditProductModal('${p.id}')" class="text-indigo-600 text-xs font-bold hover:underline">Edit</button><button onclick="delProd('${p.id}')" class="text-red-500 text-xs font-bold hover:underline">Delete</button></td></tr>`
+
+            ).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400 text-xs">No products yet.</td></tr>';
+
+
+
+            document.getElementById('admin-orders-tbody').innerHTML = orders.map(o =>
+
+                `<tr class="align-top"><td class="px-4 py-3 font-bold">${o.id}<div class="text-[10px] text-slate-400">${o.date || ''}</div></td><td class="px-4 py-3 text-xs"><div class="font-bold">${o.customerName}</div><div>${o.phone}</div><div class="text-slate-500">${o.address || ''}</div></td><td class="px-4 py-3 text-xs">${(o.items || []).map(i => `• ${i.name} x${i.qty}`).join('<br>')}</td><td class="px-4 py-3"><div class="font-bold text-marcel">${formatBDT(o.total)}</div><div class="text-[10px]">${o.payment} ${o.trxId ? `<br>Trx: ${o.trxId}` : ''}</div></td><td class="px-4 py-3"><select onchange="chgStatus('${o.id}',this.value)" class="text-xs font-bold px-2 py-1 rounded border ${statusClass(o.status)}"><option value="Pending" ${o.status==='Pending'?'selected':''}>Pending</option><option value="Processing" ${o.status==='Processing'?'selected':''}>Processing</option><option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option></select></td><td class="px-4 py-3 text-right"><button onclick="openInvoice('${o.id}')" class="px-2.5 py-1 rounded bg-slate-100 text-xs font-bold">Print</button></td></tr>`
+
+            ).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400 text-xs">No orders yet.</td></tr>';
+
+        }
+
+
+
+        function renderAdminBannerLists() {
+
+            document.getElementById('admin-square-list').innerHTML = squareSlides.map(s =>
+
+                `<div class="rounded-xl border overflow-hidden bg-slate-50"><div class="aspect-[4/3] bg-slate-200"><img src="${s.image}" class="w-full h-full object-cover"></div><div class="p-2 flex justify-between text-[11px]"><span class="truncate font-semibold">${s.caption || 'Slide'}</span><button onclick="deleteSquareSlide('${s.id}')" class="text-red-500 font-bold">Del</button></div></div>`
+
+            ).join('') || '<div class="text-xs text-slate-400 col-span-2">No slides yet.</div>';
+
+            document.getElementById('admin-static-bottom-preview').src = staticBottomImage;
+
+            document.getElementById('admin-hero-slides-list').innerHTML = heroSlides.map(s =>
+
+                `<div class="rounded-xl overflow-hidden bg-black text-white flex items-center justify-between p-3 gap-3"><div class="min-w-0 flex-1"><div class="text-[10px] text-amber-300 font-bold truncate">${s.badge || ''}</div><div class="text-sm font-bold truncate">${s.title}</div><button onclick="deleteHeroSlide('${s.id}')" class="mt-1 text-[11px] text-red-400 font-bold hover:underline">Delete</button></div><img src="${s.image}" class="w-20 h-20 rounded-lg object-cover bg-slate-900 shrink-0"></div>`
+
+            ).join('') || '<div class="text-xs text-slate-400">No hero banners yet.</div>';
+
+        }
+
+
+
+        window.previewSquareSlideFiles = (e) => { squareUploadBuffer = []; Array.from(e.target.files || []).forEach(f => { const r = new FileReader(); r.onload = ev => { squareUploadBuffer.push(ev.target.result); document.getElementById('square-file-status').textContent = `${squareUploadBuffer.length} image(s) ready`; }; r.readAsDataURL(f); }); };
+
+        window.handleAddSquareSlide = async (e) => {
+
+            e.preventDefault();
+
+            const imgs = [...squareUploadBuffer]; const u = document.getElementById('square-url').value.trim(); if (u) imgs.push(u);
+
+            if (!imgs.length) return showToast('Select an image or paste a URL', 'warning');
+
+            const cap = document.getElementById('square-caption').value.trim();
+
+            imgs.forEach((im, i) => squareSlides.push({ id: `SQ-${Date.now()}-${i}`, image: im, caption: cap }));
+
+            squareUploadBuffer = []; document.getElementById('square-file-status').textContent = ''; e.target.reset();
+
+            renderAdminBannerLists(); await saveConfigToCloud(); showToast('Added to slider!', 'success');
+
+        };
+
+        window.deleteSquareSlide = async (id) => { squareSlides = squareSlides.filter(s => s.id !== id); renderAdminBannerLists(); await saveConfigToCloud(); };
+
+
+
+        window.previewStaticBottomFile = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { staticBottomUploadBuffer = ev.target.result; document.getElementById('admin-static-bottom-preview').src = staticBottomUploadBuffer; document.getElementById('static-bottom-file-status').textContent = `Ready: ${f.name}`; }; r.readAsDataURL(f); };
+
+        window.handleSaveStaticBottomImage = async (e) => {
+
+            e.preventDefault();
+
+            const im = staticBottomUploadBuffer || document.getElementById('static-bottom-url').value.trim();
+
+            if (!im) return showToast('Select an image or paste a URL', 'warning');
+
+            staticBottomImage = im; staticBottomUploadBuffer = ''; document.getElementById('static-bottom-file-status').textContent = ''; e.target.reset();
+
+            renderAdminBannerLists(); await saveConfigToCloud(); showToast('Static image saved!', 'success');
+
+        };
+
+
+
+        window.previewHeroSlideFile = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { heroSlideUploadBuffer = ev.target.result; }; r.readAsDataURL(f); };
+
+        window.handleAddHeroSlide = async (e) => {
+
+            e.preventDefault();
+
+            const title = document.getElementById('hero-title').value.trim();
+
+            const im = heroSlideUploadBuffer || document.getElementById('hero-url').value.trim() || 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=1400&q=85';
+
+            heroSlides.unshift({ id: 'HS-' + Date.now(), title, badge: document.getElementById('hero-badge').value.trim(), desc: document.getElementById('hero-desc').value.trim(), priceText: document.getElementById('hero-price').value.trim(), category: 'All', image: im });
+
+            heroSlideUploadBuffer = ''; e.target.reset(); renderAdminBannerLists(); await saveConfigToCloud(); showToast('Hero banner added!', 'success');
+
+        };
+
+        window.deleteHeroSlide = async (id) => { heroSlides = heroSlides.filter(s => s.id !== id); renderAdminBannerLists(); await saveConfigToCloud(); };
+
+
+
+        window.handleUploadedFiles = (e) => { window.uploadedImagesBuffer = []; Array.from(e.target.files || []).forEach(f => { const r = new FileReader(); r.onload = ev => { window.uploadedImagesBuffer.push(ev.target.result); document.getElementById('uploaded-preview-count').textContent = `${window.uploadedImagesBuffer.length} image(s) ready`; }; r.readAsDataURL(f); }); };
+
+
+
+        window.generateProductDetailsWithAI = () => {
+
+            const name = document.getElementById('prod-name').value.trim();
+
+            const model = document.getElementById('prod-model').value.trim();
+
+            const cat = document.getElementById('prod-category').value;
+
+            if (!name) return showToast('Enter product name first', 'warning');
+
+            document.getElementById('prod-desc').value = `${name}${model ? ` (${model})` : ''} is an authentic Marcel ${cat} available at Chairman Traders, Saidpur. Built for long-lasting performance, energy efficiency, and reliable everyday use with official warranty and easy EMI facilities.`;
+
+            document.getElementById('prod-specs').value = [
+
+                `Brand: Marcel`,
+
+                `Category: ${cat}`,
+
+                `Model: ${model || 'Standard Edition'}`,
+
+                `Voltage Range: 135V - 260V Wide Voltage Protection`,
+
+                `Energy Efficiency: Low Power Consumption / Inverter Ready`,
+
+                `Build Quality: Heavy-Duty Rust-Resistant Body`,
+
+                `Safety: Overload & Surge Protection`,
+
+                `Condition: 100% Brand New Official Sealed Box`
+
+            ].join('\n');
+
+            document.getElementById('prod-warranty').value = (cat === 'Refrigerator' || cat === 'Freezer') ? '12 Years Compressor Warranty & Official Spare Parts Support' : (cat === 'LED TV' ? '4 Years Panel Warranty & 1 Year Parts' : 'Official Marcel Showroom Warranty & Service');
+
+            showToast('English A-Z specs generated!', 'success');
+
+        };
+
+
+
+        window.handleAddProduct = async (e) => {
+
+            e.preventDefault();
+
+            const name = document.getElementById('prod-name').value.trim();
+
+            const model = document.getElementById('prod-model').value.trim();
+
+            const cat = document.getElementById('prod-category').value;
+
+            const price = Number(document.getElementById('prod-price').value);
+
+            const stock = Number(document.getElementById('prod-stock').value);
+
+            const urls = document.getElementById('prod-images').value.split('\n').map(u => u.trim()).filter(Boolean);
+
+            const images = [...window.uploadedImagesBuffer, ...urls];
+
+            if (!images.length) images.push('https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=900&q=80');
+
+            const id = 'MRC-' + Date.now();
+
+            const productObj = { id, name, model, category: cat, price, oldPrice: Math.round(price * 1.08), stock, images, description: document.getElementById('prod-desc').value.trim(), specs: document.getElementById('prod-specs').value.split('\n').map(s => s.trim()).filter(Boolean), warranty: document.getElementById('prod-warranty').value.trim() };
+
+
+
+            if (db) await setDoc(doc(db, 'products', id), productObj);
+
+            else { products.unshift(productObj); renderAll(); }
+
+
+
+            if (document.getElementById('prod-feature-hero').checked) {
+
+                heroSlides.unshift({ id: 'HS-' + Date.now(), badge: `New • ${cat}`, title: name, desc: productObj.description, priceText: formatBDT(price), category: cat, image: images[0] });
+
+                await saveConfigToCloud();
+
+            }
+
+            window.uploadedImagesBuffer = []; document.getElementById('uploaded-preview-count').textContent = ''; e.target.reset();
+
+            showToast('Product published!', 'success'); switchAdminTab('manage-products');
+
+        };
+
+
+
+        window.openEditProductModal = (id) => {
+
+            const p = products.find(x => x.id === id); if (!p) return;
+
+            setVal('edit-prod-id', p.id); setVal('edit-prod-name', p.name); setVal('edit-prod-model', p.model); setVal('edit-prod-price', p.price); setVal('edit-prod-stock', p.stock);
+
+            setVal('edit-prod-images', (p.images || []).join('\n')); setVal('edit-prod-desc', p.description); setVal('edit-prod-specs', (p.specs || []).join('\n')); setVal('edit-prod-warranty', p.warranty);
+
+            document.getElementById('edit-product-modal').classList.remove('hidden'); document.getElementById('edit-product-modal').classList.add('flex');
+
+        };
+
+        window.closeEditProductModal = () => { document.getElementById('edit-product-modal').classList.add('hidden'); document.getElementById('edit-product-modal').classList.remove('flex'); };
+
+        window.handleSaveEditedProduct = async (e) => {
+
+            e.preventDefault();
+
+            const id = document.getElementById('edit-prod-id').value;
+
+            const upd = {
+
+                name: document.getElementById('edit-prod-name').value.trim(),
+
+                model: document.getElementById('edit-prod-model').value.trim(),
+
+                price: Number(document.getElementById('edit-prod-price').value),
+
+                stock: Number(document.getElementById('edit-prod-stock').value),
+
+                images: document.getElementById('edit-prod-images').value.split('\n').map(u => u.trim()).filter(Boolean),
+
+                description: document.getElementById('edit-prod-desc').value.trim(),
+
+                specs: document.getElementById('edit-prod-specs').value.split('\n').map(s => s.trim()).filter(Boolean),
+
+                warranty: document.getElementById('edit-prod-warranty').value.trim()
+
+            };
+
+            if (db) await updateDoc(doc(db, 'products', id), upd);
+
+            else { Object.assign(products.find(x => x.id === id), upd); renderAll(); }
+
+            closeEditProductModal(); showToast('Product updated!', 'success');
+
+        };
+
+
+
+        window.delProd = async (id) => { if (db) await deleteDoc(doc(db, 'products', id)); else { products = products.filter(x => x.id !== id); renderAll(); } showToast('Deleted', 'info'); };
+
+        window.chgStatus = async (id, st) => { if (db) await updateDoc(doc(db, 'orders', id), { status: st }); else { const o = orders.find(x => x.id === id); if (o) o.status = st; renderAll(); } showToast('Order status updated!', 'success'); };
+
+
+
+        window.generateBanglaMfsInstruction = (provider) => {
+
+            const pName = provider === 'bkash' ? 'বিকাশ (bKash)' : 'নগদ (Nagad)';
+
+            const type = document.getElementById(`set-${provider}-type`).value;
+
+            const num = document.getElementById(`set-${provider}-num`).value.trim() || '017XXXXXXXX';
+
+            const text = type === 'Agent'
+
+                ? `১. আপনার ${pName} অ্যাপ থেকে "Cash Out" অপশনে যান।\n২. এজেন্ট নাম্বার: ${num} লিখুন।\n৩. মোট টাকা দিয়ে পিন দিয়ে পেমেন্ট সম্পন্ন করুন।\n৪. আপনার ${pName} নাম্বার ও Transaction ID (TrxID) নিচে লিখে অর্ডার সাবমিট করুন।`
+
+                : `১. আপনার ${pName} অ্যাপ থেকে "Send Money" অপশনে যান।\n২. পার্সোনাল নাম্বার: ${num} লিখুন।\n৩. মোট টাকা দিয়ে পিন দিয়ে পেমেন্ট সম্পন্ন করুন।\n৪. আপনার ${pName} নাম্বার ও Transaction ID (TrxID) নিচে লিখে অর্ডার সাবমিট করুন।`;
+
+            setVal(`set-${provider}-inst`, text);
+
+            showToast(`${provider.toUpperCase()} Bangla instruction generated!`, 'success');
+
+        };
+
+
+
+        window.handleSaveSettings = async (e) => {
+
+            e.preventDefault();
+
+            settings = {
+
+                offerBanner: document.getElementById('set-offer').value.trim(),
+
+                logoUrl: document.getElementById('set-logo-url').value.trim(),
+
+                address: document.getElementById('set-address').value.trim(),
+
+                phone: document.getElementById('set-phone').value.trim(),
+
+                email: document.getElementById('set-email').value.trim(),
+
+                fbUrl: document.getElementById('set-fb').value.trim(),
+
+                waNumber: document.getElementById('set-wa').value.trim(),
+
+                emi: {
+
+                    3: { dp: Number(document.getElementById('emi-dp-3').value), sc: Number(document.getElementById('emi-sc-3').value) },
+
+                    6: { dp: Number(document.getElementById('emi-dp-6').value), sc: Number(document.getElementById('emi-sc-6').value) },
+
+                    12: { dp: Number(document.getElementById('emi-dp-12').value), sc: Number(document.getElementById('emi-sc-12').value) }
+
+                },
+
+                mfs: {
+
+                    bkash: { number: document.getElementById('set-bkash-num').value.trim(), type: document.getElementById('set-bkash-type').value, logo: document.getElementById('set-bkash-logo').value.trim(), instruction: document.getElementById('set-bkash-inst').value.trim() },
+
+                    nagad: { number: document.getElementById('set-nagad-num').value.trim(), type: document.getElementById('set-nagad-type').value, logo: document.getElementById('set-nagad-logo').value.trim(), instruction: document.getElementById('set-nagad-inst').value.trim() }
+
+                }
+
+            };
+
+            populateSettingsForm(); await saveConfigToCloud(); showToast('All settings saved live!', 'success');
+
+        };
+
+
+
+        window.openInvoice = (id) => {
+
+            const o = orders.find(x => x.id === id); if (!o) return;
+
+            document.getElementById('inv-id').textContent = o.id; document.getElementById('inv-date').textContent = o.date || '';
+
+            document.getElementById('inv-customer').innerHTML = `<strong>${o.customerName}</strong> • ${o.phone}<br>${o.address || ''}<br>Payment: <strong>${o.payment}</strong>`;
+
+            document.getElementById('inv-items').innerHTML = (o.items || []).map(i => `<tr><td class="py-1">${i.name}</td><td>${i.qty}</td><td class="text-right">${formatBDT(i.price * i.qty)}</td></tr>`).join('');
+
+            document.getElementById('inv-total').textContent = formatBDT(o.total);
+
+            document.getElementById('invoice-modal').classList.remove('hidden'); document.getElementById('invoice-modal').classList.add('flex');
+
+        };
+
+
+
+        window.exportBackupJSON = () => {
+
+            const a = document.createElement('a');
+
+            a.href = URL.createObjectURL(new Blob([JSON.stringify({ settings, products, orders, heroSlides, squareSlides, staticBottomImage }, null, 2)], { type: 'application/json' }));
+
+            a.download = 'chairman-traders-backup.json'; a.click();
+
+        };
+
+        window.importBackupJSON = (e) => {
+
+            const f = e.target.files?.[0]; if (!f) return;
+
+            const r = new FileReader();
+
+            r.onload = async ev => {
+
+                try {
+
+                    const d = JSON.parse(ev.target.result);
+
+                    if (d.settings) settings = d.settings; if (d.products) products = d.products; if (d.orders) orders = d.orders;
+
+                    if (d.heroSlides) heroSlides = d.heroSlides; if (d.squareSlides) squareSlides = d.squareSlides; if (d.staticBottomImage) staticBottomImage = d.staticBottomImage;
+
+                    populateSettingsForm(); renderAdminBannerLists(); renderAll(); await saveConfigToCloud(); showToast('Backup restored!', 'success');
+
+                } catch { showToast('Invalid JSON file', 'warning'); }
+
+            };
+
+            r.readAsText(f);
+
+        };
+
+
+
+        function showToast(msg, type = 'success') {
+
+            const d = document.createElement('div');
+
+            const c = type === 'success' ? 'border-emerald-500' : type === 'warning' ? 'border-amber-500' : 'border-blue-500';
+
+            d.className = `pointer-events-auto bg-slateDark text-white border-l-4 ${c} px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium`;
+
+            d.textContent = msg; document.getElementById('toast-container').appendChild(d);
+
+            setTimeout(() => d.remove(), 3000);
+
+        }
+
+
+
+        populateSettingsForm(); renderAdminBannerLists(); renderAll();
+
+    </script>
+
+</body>
+
+</html>
