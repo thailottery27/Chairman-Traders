@@ -1,1329 +1,910 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Chairman Traders | Authorized Marcel Showroom, Saidpur</title>
-
     <script src="https://cdn.tailwindcss.com"></script>
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
-
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
     <script>
-
         tailwind.config = {
-
             theme: {
-
                 extend: {
-
                     colors: {
-
                         marcel: { DEFAULT: '#D32F2F', dark: '#B71C1C', light: '#FFEBEE' },
-
                         slateDark: '#0F172A'
-
                     },
-
                     fontFamily: { sans: ['Inter', 'Hind Siliguri', 'sans-serif'] }
-
                 }
-
             }
-
         }
-
     </script>
-
     <style>
-
         body { font-family: 'Inter', 'Hind Siliguri', sans-serif; }
-
         .slide { transition: opacity 0.6s ease-in-out; }
-
         .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
-
         .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12); }
-
         .no-scrollbar::-webkit-scrollbar { display: none; }
-
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        @media print {
-
-            body * { visibility: hidden; }
-
-            #invoice-print-area, #invoice-print-area * { visibility: visible; }
-
-            #invoice-print-area { position: fixed; inset: 0; background: #fff; padding: 24px; }
-
+        @keyframes marqueeOffer {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .offer-marquee-track {
+            display: inline-flex;
+            white-space: nowrap;
+            animation: marqueeOffer 20s linear infinite;
+        }
+        .offer-bar:hover .offer-marquee-track { animation-play-state: paused; }
+        @keyframes offerShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .offer-bar {
+            background: linear-gradient(90deg, #B71C1C, #D32F2F, #E53935, #B71C1C);
+            background-size: 300% 100%;
+            animation: offerShimmer 6s ease infinite;
         }
 
+        @media print {
+            body * { visibility: hidden; }
+            #invoice-print-area, #invoice-print-area * { visibility: visible; }
+            #invoice-print-area { position: fixed; inset: 0; background: #fff; padding: 24px; }
+        }
     </style>
-
 </head>
-
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-
-
     <!-- Toast Container -->
-
     <div id="toast-container" class="fixed bottom-5 right-5 z-[140] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-
-
-    <!-- Top Offer Bar -->
-
-    <div class="bg-marcel text-white text-[11px] sm:text-xs font-semibold py-1.5 px-4 text-center">
-
-        <span class="store-offer-text">Special Offer: Easy EMI &amp; Cash Discount at Chairman Traders, Saidpur!</span>
-
+    <!-- Animated Top Offer Bar -->
+    <div class="offer-bar text-white text-[11px] sm:text-xs font-semibold py-2 overflow-hidden shadow-inner">
+        <div class="offer-marquee-track items-center gap-8">
+            <span class="inline-flex items-center gap-2"><i class="fa-solid fa-fire text-amber-300 animate-pulse"></i> <span class="store-offer-text">Special Offer: Easy EMI &amp; Cash Discount at Chairman Traders, Saidpur!</span></span>
+            <span class="inline-flex items-center gap-2"><i class="fa-solid fa-star text-amber-300"></i> <span class="store-offer-text">Special Offer: Easy EMI &amp; Cash Discount at Chairman Traders, Saidpur!</span></span>
+        </div>
     </div>
-
-
 
     <!-- Header -->
-
     <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-
         <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
-
             <div class="flex items-center gap-2.5 min-w-0">
-
-                <button onclick="toggleSideMenu(true)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-700" aria-label="Menu">
-
-                    <i class="fa-solid fa-ellipsis-vertical text-lg"></i>
-
+                <button onclick="toggleSideMenu(true)" class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-marcel hover:text-white hover:border-marcel text-slate-700 flex items-center justify-center transition shadow-sm" aria-label="Open Menu" title="Menu">
+                    <i class="fa-solid fa-ellipsis-vertical text-base"></i>
                 </button>
-
                 <a href="#" onclick="resetStorefrontFilters(); return false;" class="flex items-center gap-2.5 min-w-0">
-
-                    <div id="header-logo-container" class="w-9 h-9 rounded-xl bg-marcel text-white font-extrabold flex items-center justify-center shrink-0 overflow-hidden shadow-sm">CT</div>
-
+                    <div id="header-logo-container" class="w-10 h-10 rounded-xl bg-marcel text-white font-extrabold flex items-center justify-center shrink-0 overflow-hidden shadow-sm">CT</div>
                     <div class="min-w-0">
-
-                        <div class="font-extrabold text-sm sm:text-base text-slateDark truncate leading-tight">Chairman Traders</div>
-
-                        <div class="text-[10px] text-marcel font-semibold truncate">Authorized Marcel Showroom</div>
-
+                        <div id="ui-site-name" class="font-extrabold text-sm sm:text-base text-slateDark truncate leading-tight">Chairman Traders</div>
+                        <div id="ui-site-tagline" class="text-[10px] text-marcel font-semibold truncate">Authorized Marcel Showroom</div>
                     </div>
-
                 </a>
-
             </div>
-
-
 
             <div class="hidden md:flex flex-1 max-w-md mx-4">
-
                 <div class="relative w-full">
-
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-
-                    <input type="text" oninput="handleSearch(this.value)" placeholder="Search Marcel Fridge, TV, AC, Model..." class="w-full pl-9 pr-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:border-marcel focus:bg-white transition">
-
+                    <input id="ui-search-desktop" type="text" oninput="handleSearch(this.value)" placeholder="Search Marcel Fridge, TV, AC, Model..." class="w-full pl-9 pr-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:border-marcel focus:bg-white transition">
                 </div>
-
             </div>
-
-
 
             <div class="flex items-center gap-2 shrink-0">
-
                 <button onclick="openTrackOrderModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:border-marcel hover:text-marcel text-xs font-bold transition">
-
                     <i class="fa-solid fa-magnifying-glass-location"></i>
-
-                    <span class="hidden sm:inline">Track Order</span>
-
+                    <span id="ui-track-btn-text" class="hidden sm:inline">Track Order</span>
                 </button>
-
                 <button onclick="toggleCartDrawer(true)" class="relative flex items-center gap-1.5 bg-marcel hover:bg-marcel-dark text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-sm transition">
-
                     <i class="fa-solid fa-cart-shopping"></i>
-
-                    <span class="hidden sm:inline">Cart</span>
-
+                    <span id="ui-cart-btn-text" class="hidden sm:inline">Cart</span>
                     <span id="cart-badge" class="bg-white text-marcel text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
-
                 </button>
-
             </div>
-
         </div>
-
         <!-- Mobile Search -->
-
         <div class="md:hidden px-3 pb-2.5">
-
             <div class="relative w-full">
-
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-
-                <input type="text" oninput="handleSearch(this.value)" placeholder="Search products or models..." class="w-full pl-9 pr-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:border-marcel">
-
+                <input id="ui-search-mobile" type="text" oninput="handleSearch(this.value)" placeholder="Search products or models..." class="w-full pl-9 pr-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:border-marcel">
             </div>
-
         </div>
-
     </header>
 
-
-
-    <!-- Side Category Menu Drawer -->
-
-    <div id="side-menu-overlay" onclick="toggleSideMenu(false)" class="fixed inset-0 bg-black/50 z-50 hidden"></div>
-
-    <aside id="side-menu-drawer" class="fixed top-0 left-0 h-full w-72 bg-white shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 flex flex-col">
-
-        <div class="p-4 bg-slateDark text-white flex items-center justify-between">
-
-            <div class="font-bold text-sm">Categories</div>
-
-            <button onclick="toggleSideMenu(false)" class="p-1"><i class="fa-solid fa-xmark"></i></button>
-
+    <!-- Side Menu Drawer -->
+    <div id="side-menu-overlay" onclick="toggleSideMenu(false)" class="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-50 hidden transition-opacity"></div>
+    <aside id="side-menu-drawer" class="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-4 bg-gradient-to-r from-slateDark to-slate-800 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div id="drawer-logo-container" class="w-9 h-9 rounded-xl bg-marcel text-white font-extrabold flex items-center justify-center shrink-0 overflow-hidden">CT</div>
+                <div class="min-w-0">
+                    <div id="drawer-site-name" class="font-bold text-sm truncate">Chairman Traders</div>
+                    <div id="drawer-site-tagline" class="text-[10px] text-red-300 truncate">Authorized Marcel Showroom</div>
+                </div>
+            </div>
+            <button onclick="toggleSideMenu(false)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        <div id="side-menu-categories" class="p-3 space-y-1 overflow-y-auto flex-1"></div>
+        <div class="px-4 pt-3 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Browse Categories</div>
+        <div id="side-menu-categories" class="px-3 pb-3 space-y-1 overflow-y-auto flex-1"></div>
 
-        <div class="p-3 border-t">
-
-            <button onclick="toggleSideMenu(false); openTrackOrderModal();" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slateDark">
-
-                <i class="fa-solid fa-magnifying-glass-location mr-1.5 text-marcel"></i> Track Order by ID
-
+        <div class="p-4 border-t bg-slate-50 space-y-2.5">
+            <button onclick="toggleSideMenu(false); openTrackOrderModal();" class="w-full py-2.5 rounded-xl bg-slateDark hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-magnifying-glass-location text-amber-400"></i> Track Order by ID
             </button>
-
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <a id="drawer-call-link" href="tel:+8801700000000" class="py-2 rounded-xl bg-white border border-slate-200 hover:border-marcel text-slateDark font-bold flex items-center justify-center gap-1.5 transition"><i class="fa-solid fa-phone text-marcel"></i> Call</a>
+                <a id="drawer-wa-link" href="https://wa.me/8801700000000" target="_blank" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-1.5 transition"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            </div>
         </div>
-
     </aside>
 
-
-
     <!-- Main Content -->
-
     <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 w-full space-y-6">
 
-
-
         <!-- Hero Bento Grid -->
-
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
-
-            <!-- Left Big Hero Banner -->
-
             <div class="lg:col-span-2 relative rounded-2xl overflow-hidden bg-black h-[240px] sm:h-[320px] lg:h-[360px] shadow-md group">
-
                 <div id="hero-slides-container" class="w-full h-full relative"></div>
-
                 <button onclick="prevHeroSlide()" class="hidden group-hover:flex absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/50 text-white items-center justify-center hover:bg-black/80"><i class="fa-solid fa-chevron-left text-xs"></i></button>
-
                 <button onclick="nextHeroSlide()" class="hidden group-hover:flex absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/50 text-white items-center justify-center hover:bg-black/80"><i class="fa-solid fa-chevron-right text-xs"></i></button>
-
                 <div id="hero-slider-dots" class="absolute bottom-3 left-6 z-20 flex items-center gap-1.5"></div>
-
             </div>
-
-
-
-            <!-- Right Stacked 2 Boxes -->
 
             <div class="grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4 h-[140px] sm:h-[180px] lg:h-[360px]">
-
-                <!-- Top-Right Auto Slider -->
-
                 <div class="relative rounded-2xl overflow-hidden bg-slateDark shadow-md h-full" onmouseenter="window.isSquarePaused=true" onmouseleave="window.isSquarePaused=false">
-
                     <div id="square-slider-track" class="flex h-full transition-transform duration-500 ease-in-out"></div>
-
                 </div>
-
-                <!-- Bottom-Right Static Image -->
-
                 <div class="relative rounded-2xl overflow-hidden bg-slateDark shadow-md h-full">
-
                     <img id="static-side-image" src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80" alt="Marcel Showroom" class="w-full h-full object-cover">
-
-                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2.5 text-white text-[11px] font-bold">
-
+                    <div id="ui-static-badge-text" class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-2.5 text-white text-[11px] font-bold">
                         Official Warranty &amp; Easy EMI
-
                     </div>
-
                 </div>
-
             </div>
-
         </section>
-
-
 
         <!-- Category Filters -->
-
         <section>
-
             <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
         </section>
-
-
 
         <!-- Products Section -->
-
         <section class="space-y-4">
-
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-
                 <div>
-
                     <h2 class="text-lg sm:text-xl font-extrabold text-slateDark flex items-center gap-2">
-
-                        <span class="w-1.5 h-6 bg-marcel rounded-full inline-block"></span> All Products
-
+                        <span class="w-1.5 h-6 bg-marcel rounded-full inline-block"></span>
+                        <span id="ui-section-title">All Products</span>
                     </h2>
-
                     <p id="products-count" class="text-xs text-slate-500">Showing 0 products</p>
-
                 </div>
-
                 <select id="sort-select" onchange="renderProducts()" class="w-fit px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-marcel">
-
                     <option value="featured">Sort: Featured</option>
-
                     <option value="low-high">Price: Low to High</option>
-
                     <option value="high-low">Price: High to Low</option>
-
                 </select>
-
             </div>
-
-
 
             <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
-
             <div id="empty-products" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">
-
                 No products found matching your search or category.
-
             </div>
-
         </section>
-
     </main>
 
-
-
     <!-- Footer -->
-
     <footer class="bg-slateDark text-slate-300 mt-10 border-t-4 border-marcel">
-
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs sm:text-sm">
-
             <div class="space-y-3">
-
                 <div class="flex items-center gap-2.5">
-
                     <div id="footer-logo-container" class="w-10 h-10 rounded-xl bg-marcel text-white font-extrabold flex items-center justify-center overflow-hidden">CT</div>
-
                     <div>
-
-                        <div class="font-extrabold text-white text-base">Chairman Traders</div>
-
-                        <div class="text-[11px] text-red-400">Authorized Marcel Showroom</div>
-
+                        <div id="ui-footer-name" class="font-extrabold text-white text-base">Chairman Traders</div>
+                        <div id="ui-footer-tagline" class="text-[11px] text-red-400">Authorized Marcel Showroom</div>
                     </div>
-
                 </div>
-
-                <p class="text-slate-400 text-xs leading-relaxed">
-
+                <p id="ui-footer-desc" class="text-slate-400 text-xs leading-relaxed">
                     100% authentic Marcel refrigerators, freezers, smart LED TVs, air conditioners, and home appliances with official warranty and easy EMI facilities.
-
                 </p>
-
             </div>
-
-
 
             <div class="space-y-2.5">
-
-                <h3 class="font-bold text-white text-sm">Contact Us</h3>
-
+                <h3 id="ui-contact-heading" class="font-bold text-white text-sm">Contact Us</h3>
                 <div class="flex items-start gap-2.5 text-xs"><i class="fa-solid fa-location-dot text-marcel mt-0.5"></i><span id="footer-address">Chairman Traders, Chowmuhani Bazar, Saidpur, Nilphamari</span></div>
-
                 <div class="flex items-center gap-2.5 text-xs"><i class="fa-solid fa-phone text-marcel"></i><span id="footer-phone">+880 1700-000000</span></div>
-
                 <div class="flex items-center gap-2.5 text-xs"><i class="fa-solid fa-envelope text-marcel"></i><span id="footer-email">chairmantraders.marcel@gmail.com</span></div>
-
             </div>
-
-
 
             <div class="space-y-3">
-
-                <h3 class="font-bold text-white text-sm">Connect With Us</h3>
-
+                <h3 id="ui-connect-heading" class="font-bold text-white text-sm">Connect With Us</h3>
                 <div class="flex items-center gap-2.5">
-
                     <a id="footer-fb-link" href="https://facebook.com" target="_blank" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-brands fa-facebook"></i> Facebook</a>
-
                     <a id="footer-wa-link" href="https://wa.me/8801700000000" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
-
                 </div>
-
             </div>
-
         </div>
-
-        <div class="border-t border-slate-800 py-4 text-center text-[11px] text-slate-500">
-
+        <div id="ui-copyright" class="border-t border-slate-800 py-4 text-center text-[11px] text-slate-500">
             &copy; 2027 Chairman Traders - Authorized Marcel Showroom, Saidpur. All rights reserved.
-
         </div>
-
     </footer>
 
-
-
     <!-- Floating Social Buttons -->
-
     <div class="fixed bottom-5 left-5 z-30 flex flex-col gap-2">
-
         <a id="float-whatsapp-link" href="https://wa.me/8801700000000" target="_blank" class="w-11 h-11 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-lg transition"><i class="fa-brands fa-whatsapp text-xl"></i></a>
-
         <a id="float-facebook-link" href="https://facebook.com" target="_blank" class="w-11 h-11 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-lg transition"><i class="fa-brands fa-facebook-f text-lg"></i></a>
-
     </div>
-
-
 
     <!-- Product Details Modal -->
-
     <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-3 sm:p-4">
-
         <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
-
             <button onclick="closeProductModal()" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white shadow border flex items-center justify-center text-slate-600 hover:text-marcel"><i class="fa-solid fa-xmark"></i></button>
-
             <div id="product-modal-content" class="grid grid-cols-1 md:grid-cols-2"></div>
-
         </div>
-
     </div>
-
-
 
     <!-- Track Order Modal -->
-
     <div id="track-order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
-
         <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
-
             <div class="bg-slateDark text-white p-4 flex justify-between items-center font-bold">
-
                 <span><i class="fa-solid fa-magnifying-glass-location text-amber-400 mr-1.5"></i> Track Your Order</span>
-
                 <button onclick="closeTrackOrderModal()"><i class="fa-solid fa-xmark"></i></button>
-
             </div>
-
             <div class="p-5 space-y-4">
-
                 <form onsubmit="handleTrackOrder(event)" class="flex gap-2">
-
                     <input type="text" id="track-order-id-input" required placeholder="e.g. ORD-1001" class="flex-1 px-3 py-2 rounded-xl border text-sm uppercase">
-
                     <button type="submit" class="bg-marcel hover:bg-marcel-dark text-white px-5 py-2 rounded-xl font-bold text-xs shadow">Find Order</button>
-
                 </form>
-
                 <div id="track-order-result" class="text-xs sm:text-sm"></div>
-
             </div>
-
         </div>
-
     </div>
 
-
-
     <!-- Cart & Checkout Drawer -->
-
     <div id="cart-drawer-overlay" onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-black/50 z-50 hidden"></div>
-
     <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
-
         <div class="px-5 py-4 bg-slateDark text-white flex justify-between items-center font-bold">
-
             <span><i class="fa-solid fa-cart-shopping mr-1.5 text-amber-400"></i> Your Cart (<span id="drawer-cart-count">0</span>)</span>
-
             <button onclick="toggleCartDrawer(false)"><i class="fa-solid fa-xmark"></i></button>
-
         </div>
-
         <div id="cart-items-view" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
-
         <form id="checkout-form-view" onsubmit="handleCheckoutSubmit(event)" class="hidden flex-1 overflow-y-auto p-4 space-y-3 text-xs">
-
             <div class="flex justify-between pb-2 border-b">
-
                 <span class="font-bold text-sm text-slateDark">Checkout Details</span>
-
                 <button type="button" onclick="showCartView('items')" class="text-marcel font-bold hover:underline">Back to Cart</button>
-
             </div>
-
             <input type="text" id="cust-name" required placeholder="Full Name *" class="w-full px-3 py-2 rounded-xl border focus:border-marcel outline-none">
-
             <input type="tel" id="cust-phone" required placeholder="Mobile Number *" class="w-full px-3 py-2 rounded-xl border focus:border-marcel outline-none">
-
             <textarea id="cust-address" required rows="2" placeholder="Full Address (House, Road, Area) *" class="w-full px-3 py-2 rounded-xl border focus:border-marcel outline-none"></textarea>
-
             <div class="grid grid-cols-3 gap-2">
-
-                <input type="text" id="cust-district" required value="নীলফামারী" class="px-2 py-2 rounded-xl border">
-
-                <input type="text" id="cust-upazila" required value="সৈয়দপুর" class="px-2 py-2 rounded-xl border">
-
-                <input type="text" id="cust-postcode" required value="5310" class="px-2 py-2 rounded-xl border">
-
+                <input type="text" id="cust-district" required placeholder="District *" class="px-2.5 py-2 rounded-xl border focus:border-marcel outline-none">
+                <input type="text" id="cust-upazila" required placeholder="Upazila / City *" class="px-2.5 py-2 rounded-xl border focus:border-marcel outline-none">
+                <input type="text" id="cust-postcode" required placeholder="Post Code *" class="px-2.5 py-2 rounded-xl border focus:border-marcel outline-none">
             </div>
 
+            <div class="pt-1 font-bold text-slateDark">Select Payment Method</div>
             <div class="grid grid-cols-2 gap-2 font-bold">
-
                 <label class="border rounded-xl p-2.5 text-center cursor-pointer flex items-center justify-center gap-1.5 has-[:checked]:border-marcel has-[:checked]:bg-red-50 has-[:checked]:text-marcel transition">
-
                     <input type="radio" name="payment" value="Cash on Delivery" onchange="updateCheckoutPaymentUI()" checked class="sr-only">
-
                     <i class="fa-solid fa-truck"></i> Cash on Delivery
-
                 </label>
-
                 <label class="border rounded-xl p-2.5 text-center cursor-pointer flex items-center justify-center gap-1.5 has-[:checked]:border-pink-600 has-[:checked]:bg-pink-50 has-[:checked]:text-pink-700 transition">
-
                     <input type="radio" name="payment" value="bKash" onchange="updateCheckoutPaymentUI()" class="sr-only">
-
-                    <img id="co-bkash-logo" src="https://placehold.co/24x24/E2136E/FFFFFF?text=b" class="w-5 h-5 rounded object-contain"> bKash
-
+                    <img id="co-bkash-logo" src="https://placehold.co/24x24/E2136E/FFFFFF?text=b" class="w-5 h-5 rounded object-cover"> bKash
                 </label>
-
                 <label class="border rounded-xl p-2.5 text-center cursor-pointer flex items-center justify-center gap-1.5 has-[:checked]:border-orange-500 has-[:checked]:bg-orange-50 has-[:checked]:text-orange-700 transition">
-
                     <input type="radio" name="payment" value="Nagad" onchange="updateCheckoutPaymentUI()" class="sr-only">
-
-                    <img id="co-nagad-logo" src="https://placehold.co/24x24/F6921E/FFFFFF?text=N" class="w-5 h-5 rounded object-contain"> Nagad
-
+                    <img id="co-nagad-logo" src="https://placehold.co/24x24/F6921E/FFFFFF?text=N" class="w-5 h-5 rounded object-cover"> Nagad
                 </label>
-
                 <label class="border rounded-xl p-2.5 text-center cursor-pointer flex items-center justify-center gap-1.5 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-700 transition">
-
                     <input type="radio" name="payment" value="Kisti / EMI" onchange="updateCheckoutPaymentUI()" class="sr-only">
-
                     <i class="fa-solid fa-calculator"></i> EMI / কিস্তি
-
                 </label>
-
             </div>
 
-            <div id="mfs-payment-box" class="hidden rounded-xl p-3 border space-y-2">
+            <!-- COD Advance Charge & Instruction Box -->
+            <div id="cod-payment-box" class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1.5">
+                <div class="flex items-center justify-between font-bold text-amber-900">
+                    <span><i class="fa-solid fa-circle-info mr-1 text-amber-600"></i> Cash on Delivery (Advance)</span>
+                    <span id="cod-advance-badge" class="bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full text-[10px] font-extrabold">৳0 Advance</span>
+                </div>
+                <div id="cod-instruction-text" class="text-[11px] text-amber-900/90 leading-relaxed whitespace-pre-line"></div>
+            </div>
 
-                <div class="flex justify-between items-center font-bold">
-
-                    <div class="flex items-center gap-2">
-
-                        <img id="mfs-box-logo" src="" class="w-6 h-6 rounded object-contain bg-white p-0.5 border">
-
-                        <span id="mfs-box-title">Payment</span>
-
+            <!-- Enhanced bKash / Nagad Payment Box -->
+            <div id="mfs-payment-box" class="hidden rounded-2xl overflow-hidden border shadow-sm">
+                <div id="mfs-box-header" class="px-4 py-3 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <img id="mfs-box-logo" src="" class="w-8 h-8 rounded-lg object-cover bg-white shadow-sm">
+                        <div>
+                            <div id="mfs-box-title" class="font-extrabold text-sm leading-tight">bKash Payment</div>
+                            <div id="mfs-box-type-label" class="text-[10px] opacity-90">Personal • Send Money</div>
+                        </div>
                     </div>
-
-                    <span id="mfs-box-number" class="font-extrabold text-sm"></span>
-
+                    <span id="mfs-mode-badge" class="text-[9px] font-bold bg-white/20 px-2 py-0.5 rounded-full uppercase">Manual Verify</span>
                 </div>
+                <div class="p-3.5 bg-white space-y-3">
+                    <!-- Number + Copy Button -->
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
+                        <div>
+                            <div class="text-[10px] text-slate-500 font-semibold">Payment Number</div>
+                            <div id="mfs-box-number" class="font-extrabold text-base tracking-wide text-slateDark">01700000000</div>
+                        </div>
+                        <button type="button" onclick="copyMfsNumber()" class="px-3 py-1.5 rounded-lg bg-slateDark hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1.5 transition">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <div id="mfs-box-instruction" class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 whitespace-pre-line text-[11px] leading-relaxed text-slate-700"></div>
 
-                <div id="mfs-box-instruction" class="bg-white p-2.5 rounded-lg border whitespace-pre-line text-[11px] leading-relaxed text-slate-700"></div>
-
-                <div class="grid grid-cols-2 gap-2">
-
-                    <input type="tel" id="mfs-sender-number" placeholder="Sender Number *" class="px-2.5 py-2 rounded-lg border bg-white outline-none">
-
-                    <input type="text" id="mfs-trx-id" placeholder="TrxID *" class="px-2.5 py-2 rounded-lg border bg-white uppercase outline-none">
-
+                    <!-- Transaction ID + Screenshot Upload -->
+                    <div class="space-y-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slateDark mb-1">Transaction ID (TrxID) *</label>
+                            <input type="text" id="mfs-trx-id" placeholder="e.g. BL8A92K3X1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white uppercase font-semibold outline-none focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slateDark mb-1">Payment Screenshot (Upload from Device)</label>
+                            <label class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 cursor-pointer text-[11px] font-bold text-slate-700 transition">
+                                <i class="fa-solid fa-cloud-arrow-up text-pink-600 text-sm"></i>
+                                <span id="mfs-screenshot-label">Choose Payment Screenshot</span>
+                                <input type="file" id="mfs-screenshot-input" accept="image/*" onchange="handleMfsScreenshotUpload(event)" class="hidden">
+                            </label>
+                            <div id="mfs-screenshot-preview-wrap" class="hidden mt-2 relative w-24 h-24 rounded-xl overflow-hidden border">
+                                <img id="mfs-screenshot-preview" src="" class="w-full h-full object-cover">
+                                <button type="button" onclick="clearMfsScreenshot()" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-
             </div>
 
+            <!-- EMI Box -->
             <div id="emi-checkout-box" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-1.5">
-
                 <div class="font-bold text-indigo-800">Select EMI Tenure</div>
-
                 <select id="emi-tenure" onchange="updateCartUI()" class="w-full px-2.5 py-1.5 rounded-lg border bg-white font-bold">
-
                     <option value="3">3 Months (৩ মাস)</option>
-
                     <option value="6" selected>6 Months (৬ মাস)</option>
-
                     <option value="12">12 Months (১২ মাস)</option>
-
                 </select>
-
                 <div id="emi-checkout-summary" class="font-semibold text-indigo-900 text-[11px] pt-1"></div>
-
             </div>
 
             <div class="bg-slate-50 p-3 rounded-xl border font-bold flex justify-between text-sm">
-
                 <span>Total Payable (incl. ৳150 delivery):</span><span id="co-total" class="text-marcel">৳0</span>
-
             </div>
-
             <button type="submit" class="w-full bg-marcel hover:bg-marcel-dark text-white font-bold py-2.5 rounded-xl text-sm shadow transition">Submit Order</button>
-
         </form>
-
         <div id="cart-drawer-footer" class="p-4 border-t bg-slate-50 space-y-2">
-
             <div class="flex justify-between font-extrabold text-base"><span>Total</span><span id="cart-total" class="text-marcel">৳0</span></div>
-
             <button id="proceed-checkout-btn" onclick="showCartView('checkout')" class="w-full bg-marcel hover:bg-marcel-dark text-white font-bold py-2.5 rounded-xl text-sm disabled:opacity-50 transition">Proceed to Checkout</button>
-
         </div>
-
     </div>
 
-
-
-    <!-- Invoice Modal -->
-
+    <!-- Invoice & Order Status Card Modal -->
     <div id="invoice-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/60 p-4">
-
         <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl">
-
             <div id="invoice-print-area" class="space-y-3 text-xs sm:text-sm">
-
-                <div class="flex justify-between border-b pb-2">
-
-                    <div><div class="font-extrabold text-lg text-marcel">Chairman Traders</div><div class="text-xs text-slate-500">Authorized Marcel Showroom • Saidpur</div></div>
-
-                    <div class="text-right"><div id="inv-id" class="font-bold"></div><div id="inv-date" class="text-xs text-slate-500"></div></div>
-
+                <div class="flex justify-between items-start border-b pb-3">
+                    <div>
+                        <div class="font-extrabold text-lg text-marcel">Chairman Traders</div>
+                        <div class="text-xs text-slate-500">Authorized Marcel Showroom • Saidpur</div>
+                    </div>
+                    <div class="text-right space-y-1">
+                        <div id="inv-id" class="font-extrabold text-slateDark"></div>
+                        <div id="inv-date" class="text-[11px] text-slate-500"></div>
+                        <span id="inv-status-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Pending Verification
+                        </span>
+                    </div>
                 </div>
-
-                <div id="inv-customer"></div>
-
+                <div id="inv-customer" class="bg-slate-50 p-3 rounded-xl border text-xs leading-relaxed"></div>
                 <table class="w-full text-left border-y text-xs"><thead><tr><th class="py-1.5">Item</th><th>Qty</th><th class="text-right">Price</th></tr></thead><tbody id="inv-items"></tbody></table>
-
                 <div class="flex justify-between font-extrabold text-base"><span>Total</span><span id="inv-total" class="text-marcel"></span></div>
-
+                <div id="inv-status-note" class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 font-semibold">
+                    আপনার অর্ডারটি সফলভাবে রিসিভ করা হয়েছে। আমাদের প্রতিনিধি খুব শীঘ্রই কল করে অর্ডারটি কনফার্ম করবেন।
+                </div>
             </div>
-
             <div class="flex justify-end gap-2 mt-4">
-
                 <button onclick="document.getElementById('invoice-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border text-xs font-bold">Close</button>
-
-                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slateDark text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i> Print</button>
-
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slateDark text-white text-xs font-bold"><i class="fa-solid fa-print mr-1"></i> Print Invoice</button>
             </div>
-
         </div>
-
     </div>
-
-
 
     <!-- Firebase Realtime Database SDK + App Logic -->
-
     <script type="module">
-
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-
         import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-
-
         const firebaseConfig = {
-
             apiKey: "YOUR_API_KEY",
-
             authDomain: "chairman-traders.firebaseapp.com",
-
             databaseURL: "https://chairman-traders-default-rtdb.firebaseio.com/",
-
             projectId: "chairman-traders",
-
             storageBucket: "chairman-traders.appspot.com",
-
             messagingSenderId: "YOUR_SENDER_ID",
-
             appId: "YOUR_APP_ID"
-
         };
-
-
 
         let rtdb = null;
-
         try {
-
             if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY" && firebaseConfig.databaseURL) {
-
                 const app = initializeApp(firebaseConfig);
-
                 rtdb = getDatabase(app);
-
             }
-
         } catch (e) { console.warn("Firebase RTDB init failed:", e); }
 
-
-
         const CATEGORIES = [
-
             { id: 'All', label: 'All Products', icon: 'fa-border-all' },
-
             { id: 'Refrigerator', label: 'Refrigerator', icon: 'fa-temperature-arrow-down' },
-
             { id: 'Freezer', label: 'Freezer', icon: 'fa-snowflake' },
-
             { id: 'LED TV', label: 'LED TV', icon: 'fa-tv' },
-
             { id: 'Air Conditioner', label: 'Air Conditioner', icon: 'fa-wind' },
-
             { id: 'Washing Machine', label: 'Washing Machine', icon: 'fa-soap' },
-
             { id: 'Home Appliances', label: 'Home Appliances', icon: 'fa-plug' }
-
         ];
-
-
 
         let settings = {
-
             logoUrl: '', offerBanner: 'Special Offer: Easy EMI & Cash Discount at Chairman Traders, Saidpur!',
-
             address: 'Chairman Traders, Chowmuhani Bazar, Saidpur, Nilphamari', phone: '+880 1700-000000',
-
             email: 'chairmantraders.marcel@gmail.com', fbUrl: 'https://facebook.com', waNumber: '8801700000000',
-
+            cod: {
+                advanceType: 'fixed', // 'fixed' or 'percent'
+                advanceAmount: 500,
+                instruction: 'ক্যাশ অন ডেলিভারি অর্ডার কনফার্ম করতে ডেলিভারি চার্জ বাবদ অগ্রিম পেমেন্ট করতে হবে। বাকি টাকা পণ্য হাতে পেয়ে পরিশোধ করবেন।'
+            },
+            texts: {
+                siteName: 'Chairman Traders',
+                siteTagline: 'Authorized Marcel Showroom',
+                searchPlaceholder: 'Search Marcel Fridge, TV, AC, Model...',
+                trackBtnText: 'Track Order',
+                cartBtnText: 'Cart',
+                staticBadgeText: 'Official Warranty & Easy EMI',
+                sectionTitle: 'All Products',
+                footerDesc: '100% authentic Marcel refrigerators, freezers, smart LED TVs, air conditioners, and home appliances with official warranty and easy EMI facilities.',
+                contactHeading: 'Contact Us',
+                connectHeading: 'Connect With Us',
+                copyright: '© 2027 Chairman Traders - Authorized Marcel Showroom, Saidpur. All rights reserved.'
+            },
             emi: { 3: { dp: 25, sc: 0 }, 6: { dp: 20, sc: 0 }, 12: { dp: 15, sc: 5 } },
-
             mfs: {
-
-                bkash: { number: '01700000000', type: 'Personal', logo: '', instruction: '১. আপনার বিকাশ (bKash) অ্যাপ থেকে "Send Money" অপশনে যান।\n২. পার্সোনাল নাম্বার: 01700000000 লিখুন।\n৩. মোট টাকা দিয়ে পিন দিয়ে পেমেন্ট সম্পন্ন করুন।\n৪. আপনার নাম্বার ও Transaction ID (TrxID) নিচে লিখে অর্ডার সাবমিট করুন।' },
-
-                nagad: { number: '01700000000', type: 'Personal', logo: '', instruction: '১. আপনার নগদ (Nagad) অ্যাপ থেকে "Send Money" অপশনে যান।\n২. পার্সোনাল নাম্বার: 01700000000 লিখুন।\n৩. মোট টাকা দিয়ে পিন দিয়ে পেমেন্ট সম্পন্ন করুন।\n৪. আপনার নাম্বার ও Transaction ID (TrxID) নিচে লিখে অর্ডার সাবমিট করুন।' }
-
+                bkash: { number: '01700000000', type: 'Personal', logo: '', apiMode: 'manual', instruction: '১. আপনার বিকাশ (bKash) অ্যাপ থেকে "Send Money" অপশনে যান।\n২. উপরের নাম্বারটি কপি করে টাকা পাঠান।\n৩. পেমেন্টের স্ক্রিনশট ও Transaction ID (TrxID) নিচে দিয়ে অর্ডার সাবমিট করুন।' },
+                nagad: { number: '01700000000', type: 'Personal', logo: '', apiMode: 'manual', instruction: '১. আপনার নগদ (Nagad) অ্যাপ থেকে "Send Money" অপশনে যান।\n২. উপরের নাম্বারটি কপি করে টাকা পাঠান।\n৩. পেমেন্টের স্ক্রিনশট ও Transaction ID (TrxID) নিচে দিয়ে অর্ডার সাবমিট করুন।' }
             }
-
         };
-
         let products = [
-
             { id: 'MRC-101', name: 'Marcel 250L Direct Cool Fridge', model: 'WFE-250D-GD', category: 'Refrigerator', price: 36990, oldPrice: 39900, stock: 10, images: ['https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=900&q=80'], description: 'Energy-saving tempered glass door refrigerator with wide voltage protection.', specs: ['Capacity: 250 Liters', 'Refrigerant: R600a Eco-Friendly', 'Voltage: 135V - 260V', 'Body: Anti-Fungal Door Gasket'], warranty: '12 Years Compressor Warranty & Official Spare Parts Support' },
-
             { id: 'MRC-102', name: 'Marcel 43" 4K Smart Android TV', model: 'M43S-4K-GTV', category: 'LED TV', price: 38900, oldPrice: 42900, stock: 7, images: ['https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=900&q=80'], description: 'Frameless 43-inch 4K UHD Android Smart LED TV with Dolby Audio.', specs: ['Display: 43 Inch 4K UHD', 'OS: Official Android Smart TV', 'Audio: 20W Dolby Audio', 'Connectivity: Wi-Fi, Bluetooth, HDMI, USB'], warranty: '4 Years Panel Warranty & 1 Year Parts' },
-
             { id: 'MRC-103', name: 'Marcel 1.5 Ton Inverter AC', model: 'MSI-18INV-PRO', category: 'Air Conditioner', price: 62500, oldPrice: 67900, stock: 5, images: ['https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=900&q=80'], description: 'Twin-rotary inverter split AC with ultra-fast cooling and low power consumption.', specs: ['Capacity: 1.5 Ton (18,000 BTU)', 'Type: Full DC Inverter', 'Refrigerant: R32 Eco Gas', 'Features: Turbo Cool, Self-Clean'], warranty: '10 Years Compressor Warranty' },
-
             { id: 'MRC-104', name: 'Marcel 200L Chest Freezer', model: 'MCF-200G-W', category: 'Freezer', price: 29500, oldPrice: 32500, stock: 8, images: ['https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=900&q=80'], description: 'Heavy-duty deep freezer for home and commercial storage with fast freezing.', specs: ['Capacity: 200 Liters', 'Temperature: Down to -18°C', 'Body: Anti-Rust Coated Steel', 'Lock: Built-in Safety Lock'], warranty: '12 Years Compressor Warranty' }
-
         ];
-
         let heroSlides = [
-
             { badge: 'Cash & Easy EMI', title: 'Marcel Refrigerators & Freezers', desc: '12 years compressor warranty & wide-voltage energy saving.', priceText: 'Starting at ৳27,800', category: 'Refrigerator', image: 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=1400&q=85' }
-
         ];
-
         let squareSlides = [
-
             { image: 'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?auto=format&fit=crop&w=800&q=80', caption: 'Flash Sale' },
-
             { image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=800&q=80', caption: 'Smart TV' }
-
         ];
-
         let staticBottomImage = 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80';
-
         let cart = [];
-
         let activeCategory = 'All', searchQuery = '', currentSlide = 0, squareIndex = 0;
-
+        let mfsScreenshotDataUrl = '';
         window.isSquarePaused = false;
 
-
-
         const LOCAL_KEY = 'ct_rtdb_cache_v1';
-
         function loadLocalCache() {
-
             try {
-
                 const raw = localStorage.getItem(LOCAL_KEY);
-
                 if (!raw) return;
-
                 const d = JSON.parse(raw);
-
-                if (d.settings) settings = { ...settings, ...d.settings };
-
+                if (d.settings) settings = { ...settings, ...d.settings, cod: { ...settings.cod, ...(d.settings.cod || {}) }, texts: { ...settings.texts, ...(d.settings.texts || {}) } };
                 if (Array.isArray(d.products) && d.products.length) products = d.products;
-
                 if (Array.isArray(d.heroSlides) && d.heroSlides.length) heroSlides = d.heroSlides;
-
                 if (Array.isArray(d.squareSlides) && d.squareSlides.length) squareSlides = d.squareSlides;
-
                 if (d.staticBottomImage) staticBottomImage = d.staticBottomImage;
-
             } catch {}
-
         }
-
-
 
         const formatBDT = (n) => '৳' + Number(n || 0).toLocaleString('en-US');
-
         function calcEmi(amount, tenure) {
-
             const conf = settings.emi?.[tenure] || { dp: 20, sc: 0 };
-
             const dp = Math.round(amount * (conf.dp / 100));
-
             const rem = amount - dp;
-
             const totalWithSc = Math.round(rem * (1 + conf.sc / 100));
-
             const monthly = Math.round(totalWithSc / tenure);
-
             return { dp, dpPct: conf.dp, scPct: conf.sc, monthly, tenure };
-
         }
-
-
 
         loadLocalCache();
 
-
-
         if (rtdb) {
-
             onValue(ref(rtdb, 'products'), snap => {
-
                 const val = snap.val();
-
                 if (val) {
-
                     products = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
-
                     renderProducts();
-
                 }
-
             });
-
             onValue(ref(rtdb, 'config/storefront'), snap => {
-
                 const data = snap.val();
-
                 if (data) {
-
-                    if (data.settings) settings = { ...settings, ...data.settings };
-
+                    if (data.settings) settings = { ...settings, ...data.settings, cod: { ...settings.cod, ...(data.settings.cod || {}) }, texts: { ...settings.texts, ...(data.settings.texts || {}) } };
                     if (Array.isArray(data.heroSlides)) heroSlides = data.heroSlides;
-
                     if (Array.isArray(data.squareSlides)) squareSlides = data.squareSlides;
-
                     if (data.staticBottomImage) staticBottomImage = data.staticBottomImage;
-
                     applySettingsToUI(); renderHeroBannerSlider(); renderSquareSlider();
-
                 }
-
             });
-
         }
 
-
+        function setText(id, val) { const el = document.getElementById(id); if (el && val != null && val !== '') el.textContent = val; }
 
         function applySettingsToUI() {
-
+            const t = settings.texts || {};
+            document.title = `${t.siteName || 'Chairman Traders'} | ${t.siteTagline || 'Authorized Marcel Showroom'}`;
             document.querySelectorAll('.store-offer-text').forEach(el => el.textContent = settings.offerBanner);
 
+            setText('ui-site-name', t.siteName);
+            setText('ui-site-tagline', t.siteTagline);
+            setText('drawer-site-name', t.siteName);
+            setText('drawer-site-tagline', t.siteTagline);
+            setText('ui-footer-name', t.siteName);
+            setText('ui-footer-tagline', t.siteTagline);
+            setText('ui-track-btn-text', t.trackBtnText);
+            setText('ui-cart-btn-text', t.cartBtnText);
+            setText('ui-static-badge-text', t.staticBadgeText);
+            setText('ui-section-title', t.sectionTitle);
+            setText('ui-footer-desc', t.footerDesc);
+            setText('ui-contact-heading', t.contactHeading);
+            setText('ui-connect-heading', t.connectHeading);
+            setText('ui-copyright', t.copyright);
+
+            if (t.searchPlaceholder) {
+                const sd = document.getElementById('ui-search-desktop'); if (sd) sd.placeholder = t.searchPlaceholder;
+                const sm = document.getElementById('ui-search-mobile'); if (sm) sm.placeholder = t.searchPlaceholder;
+            }
+
             document.getElementById('footer-address').textContent = settings.address;
-
             document.getElementById('footer-phone').textContent = settings.phone;
-
             document.getElementById('footer-email').textContent = settings.email;
-
             document.getElementById('footer-fb-link').href = settings.fbUrl;
-
             document.getElementById('float-facebook-link').href = settings.fbUrl;
-
             const wa = (settings.waNumber || '').replace(/[^0-9]/g, '');
-
             document.getElementById('footer-wa-link').href = `https://wa.me/${wa}`;
-
             document.getElementById('float-whatsapp-link').href = `https://wa.me/${wa}`;
-
+            document.getElementById('drawer-wa-link').href = `https://wa.me/${wa}`;
+            document.getElementById('drawer-call-link').href = `tel:${settings.phone}`;
             document.getElementById('static-side-image').src = staticBottomImage;
 
-            ['header-logo-container', 'footer-logo-container'].forEach(id => {
-
+            ['header-logo-container', 'footer-logo-container', 'drawer-logo-container'].forEach(id => {
                 const el = document.getElementById(id);
-
-                if (el && settings.logoUrl) el.innerHTML = `<img src="${settings.logoUrl}" class="w-full h-full object-contain bg-white p-0.5">`;
-
+                if (!el) return;
+                if (settings.logoUrl) {
+                    el.classList.remove('bg-marcel');
+                    el.classList.add('bg-transparent');
+                    el.innerHTML = `<img src="${settings.logoUrl}" alt="Logo" class="w-full h-full object-cover">`;
+                } else {
+                    el.classList.add('bg-marcel');
+                    el.innerHTML = 'CT';
+                }
             });
 
             const bLogo = settings.mfs?.bkash?.logo || 'https://placehold.co/24x24/E2136E/FFFFFF?text=b';
-
             const nLogo = settings.mfs?.nagad?.logo || 'https://placehold.co/24x24/F6921E/FFFFFF?text=N';
-
             const cb = document.getElementById('co-bkash-logo'); if (cb) cb.src = bLogo;
-
             const cn = document.getElementById('co-nagad-logo'); if (cn) cn.src = nLogo;
-
         }
-
-
 
         function renderHeroBannerSlider() {
-
             const c = document.getElementById('hero-slides-container');
-
             const d = document.getElementById('hero-slider-dots');
-
             if (!heroSlides.length) return;
-
             c.innerHTML = heroSlides.map((s, i) => `
-
                 <div class="slide absolute inset-0 ${i === currentSlide ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'}">
-
                     <img src="${s.image}" class="absolute inset-0 w-full h-full object-cover object-right">
-
                     <div class="absolute inset-0 bg-gradient-to-r from-black via-black/80 via-40% to-transparent"></div>
-
                     <div class="relative z-10 h-full flex flex-col justify-center w-[70%] px-6 sm:px-10 text-white space-y-2">
-
                         <span class="w-fit bg-marcel text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full">${s.badge || 'Marcel'}</span>
-
                         <h2 class="text-lg sm:text-3xl font-extrabold leading-tight">${s.title}</h2>
-
                         <p class="text-xs sm:text-sm text-slate-200 line-clamp-2">${s.desc || ''}</p>
-
                         <div class="text-amber-300 font-extrabold text-sm sm:text-lg">${s.priceText || ''}</div>
-
                     </div>
-
                 </div>`).join('');
-
             d.innerHTML = heroSlides.map((_, i) => `<button onclick="currentSlide=${i}; renderHeroBannerSlider();" class="${i===currentSlide?'w-6 bg-white':'w-1.5 bg-white/50'} h-1.5 rounded-full transition-all"></button>`).join('');
-
         }
-
-
 
         function renderSquareSlider() {
-
             const t = document.getElementById('square-slider-track');
-
             if (!squareSlides.length) return;
-
             t.innerHTML = squareSlides.map(s => `<div class="min-w-full h-full relative"><img src="${s.image}" class="w-full h-full object-cover">${s.caption ? `<div class="absolute inset-x-0 bottom-0 bg-black/60 text-white text-[10px] p-1.5 font-bold">${s.caption}</div>` : ''}</div>`).join('');
-
             t.style.transform = `translateX(-${squareIndex * 100}%)`;
-
         }
-
-
 
         function renderCategories() {
-
             const html = CATEGORIES.map(c => `<button onclick="filterCategory('${c.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-bold ${activeCategory===c.id?'bg-marcel text-white border-marcel':'bg-white border-slate-200'}"><i class="fa-solid ${c.icon}"></i>${c.label}</button>`).join('');
-
             document.getElementById('category-filters').innerHTML = html;
-
-            document.getElementById('side-menu-categories').innerHTML = CATEGORIES.map(c => `<button onclick="filterCategory('${c.id}'); toggleSideMenu(false);" class="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold hover:bg-red-50"><i class="fa-solid ${c.icon} w-5 mr-1"></i>${c.label}</button>`).join('');
-
+            document.getElementById('side-menu-categories').innerHTML = CATEGORIES.map(c => `<button onclick="filterCategory('${c.id}'); toggleSideMenu(false);" class="w-full flex items-center gap-3 text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${activeCategory===c.id?'bg-marcel text-white':'text-slate-700 hover:bg-red-50 hover:text-marcel'}"><span class="w-7 h-7 rounded-lg flex items-center justify-center ${activeCategory===c.id?'bg-white/20':'bg-slate-100'}"><i class="fa-solid ${c.icon} text-xs"></i></span>${c.label}</button>`).join('');
         }
 
-
-
         window.filterCategory = (cat) => { activeCategory = cat; renderCategories(); renderProducts(); };
-
         window.handleSearch = (v) => { searchQuery = v.trim().toLowerCase(); renderProducts(); };
-
         window.resetStorefrontFilters = () => { activeCategory = 'All'; searchQuery = ''; renderCategories(); renderProducts(); };
-
         window.toggleSideMenu = (o) => {
-
             document.getElementById('side-menu-overlay').classList.toggle('hidden', !o);
-
             document.getElementById('side-menu-drawer').classList.toggle('-translate-x-full', !o);
-
         };
-
         window.nextHeroSlide = () => { currentSlide = (currentSlide + 1) % heroSlides.length; renderHeroBannerSlider(); };
-
         window.prevHeroSlide = () => { currentSlide = (currentSlide - 1 + heroSlides.length) % heroSlides.length; renderHeroBannerSlider(); };
 
-
-
         window.renderProducts = () => {
-
             const sort = document.getElementById('sort-select').value;
-
             let list = products.filter(p => (activeCategory === 'All' || p.category === activeCategory) && (!searchQuery || p.name.toLowerCase().includes(searchQuery) || (p.model||'').toLowerCase().includes(searchQuery)));
-
             if (sort === 'low-high') list.sort((a, b) => a.price - b.price);
-
             if (sort === 'high-low') list.sort((a, b) => b.price - a.price);
-
             document.getElementById('products-count').textContent = `Showing ${list.length} products`;
-
             document.getElementById('empty-products').classList.toggle('hidden', list.length > 0);
-
             document.getElementById('product-grid').innerHTML = list.map(p => `
-
                 <article class="card-hover bg-white rounded-xl overflow-hidden flex flex-col shadow-sm">
-
                     <div class="relative aspect-square overflow-hidden cursor-pointer bg-slate-100" onclick="openProductModal('${p.id}')">
-
                         <img src="${(p.images && p.images[0]) || ''}" class="w-full h-full object-cover">
-
-                        <span class="absolute top-2 left-2 bg-indigo-600/90 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">EMI</span>
-
-                    </div>
-
-                    <div class="p-2.5 flex-1 flex flex-col">
-
-                        <div class="text-[9px] font-bold text-marcel uppercase">${p.category}</div>
-
-                        <h3 onclick="openProductModal('${p.id}')" class="font-bold text-xs line-clamp-2 cursor-pointer">${p.name}</h3>
-
-                        <div class="mt-auto pt-2">
-
-                            <div class="text-sm font-extrabold text-marcel">${formatBDT(p.price)}</div>
-
-                            <div class="grid grid-cols-2 gap-1 mt-2">
-
-                                <button onclick="openProductModal('${p.id}')" class="py-1 rounded-lg border text-[10px] font-bold">Details</button>
-
-                                <button onclick="addToCart('${p.id}')" class="py-1 rounded-lg bg-marcel text-white text-[10px] font-bold">Add</button>
-
-                            </div>
-
+                        <div class="absolute top-2 left-2 flex items-center gap-1">
+                            <span class="bg-emerald-600/90 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Cash</span>
+                            <span class="bg-indigo-600/90 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">EMI</span>
                         </div>
-
                     </div>
-
+                    <div class="p-2.5 flex-1 flex flex-col">
+                        <div class="text-[9px] font-bold text-marcel uppercase">${p.category}</div>
+                        <h3 onclick="openProductModal('${p.id}')" class="font-bold text-xs line-clamp-2 cursor-pointer">${p.name}</h3>
+                        <div class="mt-auto pt-2">
+                            <div class="text-sm font-extrabold text-marcel">${formatBDT(p.price)}</div>
+                            <div class="grid grid-cols-2 gap-1 mt-2">
+                                <button onclick="openProductModal('${p.id}')" class="py-1 rounded-lg border text-[10px] font-bold">Details</button>
+                                <button onclick="addToCart('${p.id}')" class="py-1 rounded-lg bg-marcel text-white text-[10px] font-bold">Add</button>
+                            </div>
+                        </div>
+                    </div>
                 </article>`).join('');
-
         };
-
-
 
         window.openProductModal = (id) => {
-
             const p = products.find(x => x.id === id); if (!p) return;
-
             const e3 = calcEmi(p.price, 3), e6 = calcEmi(p.price, 6), e12 = calcEmi(p.price, 12);
-
             const imgs = (p.images && p.images.length) ? p.images : [''];
-
             document.getElementById('product-modal-content').innerHTML = `
-
                 <div class="bg-slate-50 p-4 flex flex-col items-center justify-center gap-3">
-
                     <img id="pd-main-img" src="${imgs[0]}" class="w-full max-h-72 object-cover rounded-xl shadow-sm">
-
                     ${imgs.length > 1 ? `<div class="flex gap-2 overflow-x-auto">${imgs.map(im=>`<img src="${im}" onclick="document.getElementById('pd-main-img').src='${im}'" class="w-12 h-12 rounded-lg object-cover border cursor-pointer hover:border-marcel">`).join('')}</div>` : ''}
-
                 </div>
-
                 <div class="p-5 flex flex-col space-y-2.5">
-
                     <div class="text-xs font-bold text-marcel uppercase">${p.category} • ${p.model||''}</div>
-
                     <h2 class="text-xl font-extrabold leading-tight">${p.name}</h2>
-
                     <div class="text-xs text-slate-500">Stock: <strong>${p.stock}</strong></div>
-
                     <div class="text-2xl font-extrabold text-marcel">${formatBDT(p.price)}</div>
-
                     <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs space-y-1.5">
-
                         <div class="font-bold text-indigo-800"><i class="fa-solid fa-calculator mr-1"></i> Cash &amp; EMI Calculation</div>
-
                         <div class="grid grid-cols-3 gap-1.5 text-center">
-
                             <button type="button" onclick="document.getElementById('pd-emi-info').textContent='3 Months: DP ${formatBDT(e3.dp)} (${e3.dpPct}%), Monthly ${formatBDT(e3.monthly)}'" class="bg-white border border-indigo-200 rounded-lg py-1.5 font-bold hover:border-indigo-500">3 Months</button>
-
                             <button type="button" onclick="document.getElementById('pd-emi-info').textContent='6 Months: DP ${formatBDT(e6.dp)} (${e6.dpPct}%), Monthly ${formatBDT(e6.monthly)}'" class="bg-white border border-indigo-200 rounded-lg py-1.5 font-bold hover:border-indigo-500">6 Months</button>
-
                             <button type="button" onclick="document.getElementById('pd-emi-info').textContent='12 Months: DP ${formatBDT(e12.dp)} (${e12.dpPct}%), Monthly ${formatBDT(e12.monthly)}'" class="bg-white border border-indigo-200 rounded-lg py-1.5 font-bold hover:border-indigo-500">12 Months</button>
-
                         </div>
-
-                        <div id="pd-emi-info" class="font-bold text-indigo-900">6 Months: DP ${formatBDT(e6.dp)} (${e6.dpPct}%), Monthly ${formatBDT(e6.monthly)}</div>
-
+                        <div id="pd-emi-info" class="font-bold text-indigo-900">3 Months: DP ${formatBDT(e3.dp)} (${e3.dpPct}%), Monthly ${formatBDT(e3.monthly)}</div>
                     </div>
-
                     <div class="flex border-b text-xs font-bold">
-
                         <button onclick="switchPD('desc')" id="pdb-desc" class="px-3 py-2 border-b-2 border-marcel text-marcel">Description</button>
-
                         <button onclick="switchPD('spec')" id="pdb-spec" class="px-3 py-2 border-b-2 border-transparent text-slate-500">Specification</button>
-
                         <button onclick="switchPD('warr')" id="pdb-warr" class="px-3 py-2 border-b-2 border-transparent text-slate-500">Warranty</button>
-
                     </div>
-
                     <div id="pd-desc" class="text-xs text-slate-600 py-1.5">${p.description||''}</div>
-
                     <ul id="pd-spec" class="hidden text-xs space-y-1 py-1.5 text-slate-700">${(p.specs||[]).map(s=>`<li><i class="fa-solid fa-circle-check text-emerald-500 mr-1.5"></i>${s}</li>`).join('')}</ul>
-
                     <div id="pd-warr" class="hidden text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 font-bold"><i class="fa-solid fa-shield-halved mr-1.5"></i>${p.warranty||'Official Marcel Warranty'}</div>
-
                     <button onclick="addToCart('${p.id}'); closeProductModal();" class="mt-auto w-full bg-marcel hover:bg-marcel-dark text-white py-2.5 rounded-xl font-bold text-sm shadow">Add to Cart</button>
-
                 </div>`;
-
             document.getElementById('product-modal').classList.remove('hidden');
-
             document.getElementById('product-modal').classList.add('flex');
-
         };
-
         window.switchPD = (t) => {
-
             ['desc','spec','warr'].forEach(k => {
-
                 document.getElementById(`pd-${k}`).classList.toggle('hidden', k!==t);
-
                 document.getElementById(`pdb-${k}`).className = k===t?'px-3 py-2 border-b-2 border-marcel text-marcel':'px-3 py-2 border-b-2 border-transparent text-slate-500';
-
             });
-
         };
-
         window.closeProductModal = () => { document.getElementById('product-modal').classList.add('hidden'); document.getElementById('product-modal').classList.remove('flex'); };
 
-
-
         window.openTrackOrderModal = () => { document.getElementById('track-order-modal').classList.remove('hidden'); document.getElementById('track-order-modal').classList.add('flex'); };
-
         window.closeTrackOrderModal = () => { document.getElementById('track-order-modal').classList.add('hidden'); document.getElementById('track-order-modal').classList.remove('flex'); };
-
         window.handleTrackOrder = async (e) => {
-
             e.preventDefault();
-
             const id = document.getElementById('track-order-id-input').value.trim().toUpperCase();
-
             const res = document.getElementById('track-order-result');
-
             if (!rtdb) { res.innerHTML = `<div class="p-3 bg-amber-50 rounded-xl border text-amber-800">Firebase apiKey বসানোর পর লাইভ অর্ডার ট্র্যাক করা যাবে।</div>`; return; }
-
             const snap = await get(ref(rtdb, `orders/${id}`));
-
             if (!snap.exists()) { res.innerHTML = `<div class="p-3 bg-red-50 text-red-700 rounded-xl">Order "${id}" not found.</div>`; return; }
-
             const o = snap.val();
-
             res.innerHTML = `<div class="p-3 bg-slate-50 rounded-xl border space-y-1"><div><strong>${o.id}</strong> — <span class="font-bold text-marcel">${o.status}</span></div><div>${o.customerName} (${o.phone})</div><div>Total: <strong>${formatBDT(o.total)}</strong></div><div>Payment: <strong>${o.payment}</strong></div></div>`;
-
         };
-
-
 
         window.addToCart = (id) => {
-
             const p = products.find(x => x.id === id); if (!p) return;
-
+            const img = (p.images && p.images[0]) ? p.images[0] : '';
             const ex = cart.find(x => x.id === id);
-
-            if (ex) ex.qty += 1; else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
-
+            if (ex) ex.qty += 1; else cart.push({ id: p.id, name: p.name, price: p.price, image: img, qty: 1 });
             updateCartUI(); showToast('Added to cart');
-
         };
-
+        window.changeCartQty = (id, delta) => {
+            const ex = cart.find(x => x.id === id); if (!ex) return;
+            ex.qty += delta;
+            if (ex.qty <= 0) cart = cart.filter(x => x.id !== id);
+            updateCartUI();
+        };
+        window.removeFromCart = (id) => {
+            cart = cart.filter(x => x.id !== id);
+            updateCartUI();
+        };
         window.toggleCartDrawer = (o) => {
-
             document.getElementById('cart-drawer-overlay').classList.toggle('hidden', !o);
-
             document.getElementById('cart-drawer').classList.toggle('translate-x-full', !o);
-
             if (o) showCartView('items');
-
+        };
+        window.showCartView = (v) => {
+            document.getElementById('cart-items-view').classList.toggle('hidden', v==='checkout');
+            document.getElementById('cart-drawer-footer').classList.toggle('hidden', v==='checkout');
+            document.getElementById('checkout-form-view').classList.toggle('hidden', v!=='checkout');
+            updateCheckoutPaymentUI();
         };
 
-        window.showCartView = (v) => {
-
-            document.getElementById('cart-items-view').classList.toggle('hidden', v==='checkout');
-
-            document.getElementById('cart-drawer-footer').classList.toggle('hidden', v==='checkout');
-
-            document.getElementById('checkout-form-view').classList.toggle('hidden', v!=='checkout');
-
-            updateCheckoutPaymentUI();
-
+        window.copyMfsNumber = () => {
+            const num = document.getElementById('mfs-box-number').textContent.trim();
+            navigator.clipboard?.writeText(num);
+            showToast(`Copied: ${num}`);
+        };
+        window.handleMfsScreenshotUpload = (e) => {
+            const f = e.target.files?.[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => {
+                mfsScreenshotDataUrl = ev.target.result;
+                document.getElementById('mfs-screenshot-preview').src = mfsScreenshotDataUrl;
+                document.getElementById('mfs-screenshot-preview-wrap').classList.remove('hidden');
+                document.getElementById('mfs-screenshot-label').textContent = f.name;
+            };
+            r.readAsDataURL(f);
+        };
+        window.clearMfsScreenshot = () => {
+            mfsScreenshotDataUrl = '';
+            document.getElementById('mfs-screenshot-input').value = '';
+            document.getElementById('mfs-screenshot-preview-wrap').classList.add('hidden');
+            document.getElementById('mfs-screenshot-label').textContent = 'Choose Payment Screenshot';
         };
 
         window.updateCheckoutPaymentUI = () => {
-
             const pay = document.querySelector('input[name="payment"]:checked')?.value;
-
             const isMfs = pay === 'bKash' || pay === 'Nagad';
-
+            const isCod = pay === 'Cash on Delivery';
             const box = document.getElementById('mfs-payment-box');
-
             box.classList.toggle('hidden', !isMfs);
-
+            document.getElementById('cod-payment-box').classList.toggle('hidden', !isCod);
             document.getElementById('emi-checkout-box').classList.toggle('hidden', pay !== 'Kisti / EMI');
 
-            if (isMfs) {
+            const sub = cart.reduce((s,i)=>s+i.price*i.qty,0);
+            const total = sub + (cart.length?150:0);
 
-                const key = pay.toLowerCase();
-
-                const conf = settings.mfs[key];
-
-                box.className = key === 'bkash' ? 'rounded-xl p-3 border border-pink-300 bg-pink-50 space-y-2' : 'rounded-xl p-3 border border-orange-300 bg-orange-50 space-y-2';
-
-                document.getElementById('mfs-box-logo').src = conf.logo || (key==='bkash' ? 'https://placehold.co/24x24/E2136E/FFFFFF?text=b' : 'https://placehold.co/24x24/F6921E/FFFFFF?text=N');
-
-                document.getElementById('mfs-box-title').textContent = `${pay} (${conf.type})`;
-
-                document.getElementById('mfs-box-number').textContent = conf.number;
-
-                document.getElementById('mfs-box-instruction').textContent = conf.instruction;
-
+            if (isCod) {
+                const cod = settings.cod || { advanceType: 'fixed', advanceAmount: 0, instruction: '' };
+                const advText = cod.advanceType === 'percent'
+                    ? `${cod.advanceAmount}% (${formatBDT(Math.round(total * (cod.advanceAmount/100)))}) Advance`
+                    : `${formatBDT(cod.advanceAmount)} Advance`;
+                document.getElementById('cod-advance-badge').textContent = advText;
+                document.getElementById('cod-instruction-text').textContent = cod.instruction || 'পণ্য হাতে পেয়ে বাকি টাকা পরিশোধ করবেন।';
             }
 
+            if (isMfs) {
+                const key = pay.toLowerCase();
+                const conf = settings.mfs[key];
+                const hdr = document.getElementById('mfs-box-header');
+                hdr.className = key === 'bkash'
+                    ? 'px-4 py-3 text-white flex items-center justify-between bg-gradient-to-r from-[#E2136E] to-[#B00C55]'
+                    : 'px-4 py-3 text-white flex items-center justify-between bg-gradient-to-r from-[#F6921E] to-[#D96B00]';
+                box.className = key === 'bkash'
+                    ? 'rounded-2xl overflow-hidden border border-pink-300 shadow-sm'
+                    : 'rounded-2xl overflow-hidden border border-orange-300 shadow-sm';
+                document.getElementById('mfs-box-logo').src = conf.logo || (key==='bkash' ? 'https://placehold.co/32x32/FFFFFF/E2136E?text=b' : 'https://placehold.co/32x32/FFFFFF/F6921E?text=N');
+                document.getElementById('mfs-box-title').textContent = `${pay} Payment`;
+                const actionLabel = conf.type === 'Merchant' ? 'Payment' : conf.type === 'Agent' ? 'Cash Out' : 'Send Money';
+                document.getElementById('mfs-box-type-label').textContent = `${conf.type} • ${actionLabel}`;
+                document.getElementById('mfs-mode-badge').textContent = conf.apiMode === 'api' ? 'Auto API Ready' : 'Manual Verify';
+                document.getElementById('mfs-box-number').textContent = conf.number;
+                document.getElementById('mfs-box-instruction').textContent = conf.instruction;
+            }
             updateCartUI();
-
         };
 
         window.updateCartUI = () => {
-
             const qty = cart.reduce((s,i)=>s+i.qty,0);
-
             const sub = cart.reduce((s,i)=>s+i.price*i.qty,0);
-
             const total = sub + (cart.length?150:0);
-
             document.getElementById('cart-badge').textContent = qty;
-
             document.getElementById('drawer-cart-count').textContent = qty;
-
             document.getElementById('cart-total').textContent = formatBDT(total);
-
             document.getElementById('co-total').textContent = formatBDT(total);
-
             document.getElementById('proceed-checkout-btn').disabled = !cart.length;
-
             const emiTenure = Number(document.getElementById('emi-tenure')?.value || 6);
-
             const emiRes = calcEmi(total, emiTenure);
-
             const emiEl = document.getElementById('emi-checkout-summary');
-
             if (emiEl) emiEl.textContent = `Down Payment (${emiRes.dpPct}%): ${formatBDT(emiRes.dp)} • Monthly (${emiTenure} mo): ${formatBDT(emiRes.monthly)}`;
 
-            document.getElementById('cart-items-view').innerHTML = cart.length ? cart.map(i=>`<div class="flex justify-between items-center p-2.5 border rounded-xl text-xs bg-white"><span class="font-semibold">${i.name} x${i.qty}</span><span class="font-bold text-marcel">${formatBDT(i.price*i.qty)}</span></div>`).join('') : '<div class="text-center text-slate-400 text-xs py-10">Cart is empty</div>';
-
+            document.getElementById('cart-items-view').innerHTML = cart.length ? cart.map(i => `
+                <div class="flex items-center gap-3 p-2.5 border border-slate-200 rounded-xl bg-white shadow-sm">
+                    <img src="${i.image || 'https://placehold.co/64x64/f1f5f9/94a3b8?text=IMG'}" alt="${i.name}" class="w-14 h-14 rounded-lg object-cover border shrink-0 bg-slate-100">
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-xs text-slateDark line-clamp-2 leading-tight">${i.name}</div>
+                        <div class="text-xs font-extrabold text-marcel mt-0.5">${formatBDT(i.price)}</div>
+                        <div class="flex items-center gap-1.5 mt-1.5">
+                            <button onclick="changeCartQty('${i.id}', -1)" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold text-xs">-</button>
+                            <span class="text-xs font-bold px-1">${i.qty}</span>
+                            <button onclick="changeCartQty('${i.id}', 1)" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold text-xs">+</button>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0 space-y-2">
+                        <div class="text-xs font-extrabold text-slateDark">${formatBDT(i.price * i.qty)}</div>
+                        <button onclick="removeFromCart('${i.id}')" class="text-slate-400 hover:text-red-500 text-xs" title="Remove"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('') : '<div class="text-center text-slate-400 text-xs py-12"><i class="fa-solid fa-cart-shopping text-2xl mb-2 block opacity-40"></i>Your cart is empty</div>';
         };
 
         window.handleCheckoutSubmit = async (e) => {
-
             e.preventDefault();
-
             const sub = cart.reduce((s,i)=>s+i.price*i.qty,0);
-
             const pay = document.querySelector('input[name="payment"]:checked').value;
-
+            const district = document.getElementById('cust-district').value.trim();
+            const upazila = document.getElementById('cust-upazila').value.trim();
+            const postcode = document.getElementById('cust-postcode').value.trim();
+            const fullAddress = `${document.getElementById('cust-address').value.trim()}, ${upazila}, ${district} - ${postcode}`;
             const order = {
-
                 id: 'ORD-' + Math.floor(1000 + Math.random()*9000),
-
                 customerName: document.getElementById('cust-name').value.trim(),
-
                 phone: document.getElementById('cust-phone').value.trim(),
-
-                address: document.getElementById('cust-address').value.trim(),
-
+                address: fullAddress,
                 payment: pay,
-
-                senderNumber: document.getElementById('mfs-sender-number').value.trim(),
-
                 trxId: document.getElementById('mfs-trx-id').value.trim().toUpperCase(),
-
-                items: cart, total: sub + 150, status: 'Pending',
-
+                screenshot: mfsScreenshotDataUrl || '',
+                items: cart.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
+                total: sub + 150,
+                status: 'Pending',
                 date: new Date().toLocaleDateString('en-GB')
-
             };
-
             if (rtdb) await set(ref(rtdb, `orders/${order.id}`), order);
-
-            cart = []; updateCartUI(); toggleCartDrawer(false);
+            cart = [];
+            clearMfsScreenshot();
+            document.getElementById('checkout-form-view').reset();
+            updateCartUI();
+            toggleCartDrawer(false);
 
             document.getElementById('inv-id').textContent = order.id;
-
             document.getElementById('inv-date').textContent = order.date;
-
-            document.getElementById('inv-customer').innerHTML = `<strong>${order.customerName}</strong> • ${order.phone}<br>${order.address}<br>Payment: <strong>${order.payment}</strong>`;
-
+            document.getElementById('inv-status-badge').innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Pending Verification';
+            document.getElementById('inv-customer').innerHTML = `<strong>${order.customerName}</strong> • ${order.phone}<br>${order.address}<br>Payment: <strong>${order.payment}</strong>${order.trxId ? ` • TrxID: <strong>${order.trxId}</strong>` : ''}`;
             document.getElementById('inv-items').innerHTML = order.items.map(i=>`<tr><td class="py-1">${i.name}</td><td>${i.qty}</td><td class="text-right">${formatBDT(i.price*i.qty)}</td></tr>`).join('');
-
             document.getElementById('inv-total').textContent = formatBDT(order.total);
-
             document.getElementById('invoice-modal').classList.remove('hidden');
-
             document.getElementById('invoice-modal').classList.add('flex');
-
-            showToast(`Order placed! ID: ${order.id}`);
-
+            showToast(`Order placed! ID: ${order.id} (Pending)`);
         };
 
         function showToast(msg) {
-
             const d = document.createElement('div');
-
             d.className = 'bg-slateDark text-white px-4 py-2 rounded-xl shadow-lg text-xs font-bold border-l-4 border-emerald-500';
-
             d.textContent = msg;
-
             document.getElementById('toast-container').appendChild(d);
-
             setTimeout(() => d.remove(), 3000);
-
         }
 
-
-
         applySettingsToUI(); renderHeroBannerSlider(); renderSquareSlider(); renderCategories(); renderProducts(); updateCartUI();
-
         setInterval(() => { if (!window.isSquarePaused && squareSlides.length > 1) { squareIndex = (squareIndex + 1) % squareSlides.length; renderSquareSlider(); } }, 3500);
-
         setInterval(() => { if (heroSlides.length > 1) window.nextHeroSlide(); }, 5500);
-
     </script>
-
 </body>
-
 </html>
