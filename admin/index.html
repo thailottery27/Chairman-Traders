@@ -80,7 +80,7 @@
         </nav>
         <div class="p-3 border-t border-slate-700/80 space-y-2">
             <div id="firebase-status" class="text-[10px] px-2.5 py-1.5 rounded-lg bg-slate-800 text-amber-300 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> RTDB: Demo Mode
+                <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> RTDB: Checking...
             </div>
             <a href="/" class="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white py-2 px-4 rounded-xl text-xs sm:text-sm font-semibold transition"><i class="fa-solid fa-store"></i> Back to Storefront</a>
         </div>
@@ -412,14 +412,43 @@
         };
 
         let rtdb = null;
-        try {
-            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
-                rtdb = getDatabase(initializeApp(firebaseConfig));
-                const st = document.getElementById('firebase-status');
-                st.className = 'text-[10px] px-2.5 py-1.5 rounded-lg bg-emerald-900/60 text-emerald-300 flex items-center gap-1.5';
-                st.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> RTDB: Connected';
+        let isRtdbReady = false;
+        const stEl = document.getElementById('firebase-status');
+
+        function setRtdbStatus(state, text) {
+            if (!stEl) return;
+            if (state === 'connected') {
+                stEl.className = 'text-[10px] px-2.5 py-1.5 rounded-lg bg-emerald-900/60 text-emerald-300 flex items-center gap-1.5';
+                stEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> ${text}`;
+            } else if (state === 'error') {
+                stEl.className = 'text-[10px] px-2.5 py-1.5 rounded-lg bg-red-900/60 text-red-300 flex items-center gap-1.5';
+                stEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400 inline-block"></span> ${text}`;
+            } else {
+                stEl.className = 'text-[10px] px-2.5 py-1.5 rounded-lg bg-slate-800 text-amber-300 flex items-center gap-1.5';
+                stEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> ${text}`;
             }
-        } catch (e) { console.warn(e); }
+        }
+
+        try {
+            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY" && firebaseConfig.databaseURL) {
+                const app = initializeApp(firebaseConfig);
+                rtdb = getDatabase(app);
+                setRtdbStatus('connected', 'RTDB: Live Sync Active');
+                onValue(ref(rtdb, '.info/connected'), snap => {
+                    if (snap.val() === true) {
+                        isRtdbReady = true;
+                        setRtdbStatus('connected', 'RTDB: Connected');
+                    } else {
+                        setRtdbStatus('warning', 'RTDB: Reconnecting...');
+                    }
+                });
+            } else {
+                setRtdbStatus('warning', 'RTDB: Local Sync (Add API Key)');
+            }
+        } catch (e) {
+            console.warn(e);
+            setRtdbStatus('error', 'RTDB: Config Error');
+        }
 
         let adminPassword = localStorage.getItem('ct_admin_pass') || 'admin123';
         if (sessionStorage.getItem('ct_admin_auth') === '1') {
@@ -449,7 +478,9 @@
             if (cur !== adminPassword) return showToast('Current password is incorrect!', 'warning');
             adminPassword = nxt;
             localStorage.setItem('ct_admin_pass', nxt);
-            if (rtdb) await set(ref(rtdb, 'config/adminPassHash'), btoa(nxt));
+            if (rtdb) {
+                try { await set(ref(rtdb, 'config/adminPassHash'), btoa(nxt)); } catch (err) { console.warn(err); }
+            }
             e.target.reset();
             showToast('Admin password updated!', 'success');
         };
@@ -467,6 +498,26 @@
         let products = [], orders = [], heroSlides = [], squareSlides = [], staticBottomImage = 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80';
         window.uploadedImagesBuffer = [];
         let squareUploadBuffer = [], staticBottomUploadBuffer = '', heroSlideUploadBuffer = '';
+
+        const LOCAL_KEY = 'ct_rtdb_cache_v1';
+        function saveLocalCache() {
+            try {
+                localStorage.setItem(LOCAL_KEY, JSON.stringify({ settings, products, orders, heroSlides, squareSlides, staticBottomImage }));
+            } catch {}
+        }
+        function loadLocalCache() {
+            try {
+                const raw = localStorage.getItem(LOCAL_KEY);
+                if (!raw) return;
+                const d = JSON.parse(raw);
+                if (d.settings) settings = { ...settings, ...d.settings };
+                if (Array.isArray(d.products)) products = d.products;
+                if (Array.isArray(d.orders)) orders = d.orders;
+                if (Array.isArray(d.heroSlides)) heroSlides = d.heroSlides;
+                if (Array.isArray(d.squareSlides)) squareSlides = d.squareSlides;
+                if (d.staticBottomImage) staticBottomImage = d.staticBottomImage;
+            } catch {}
+        }
 
         const formatBDT = (n) => '৳' + Number(n || 0).toLocaleString('en-US');
         const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
@@ -489,15 +540,22 @@
             showToast(`${files.length} image(s) added!`, 'success');
         };
 
+        loadLocalCache();
+
         if (rtdb) {
             onValue(ref(rtdb, 'products'), snap => {
                 const v = snap.val();
                 products = v ? (Array.isArray(v) ? v.filter(Boolean) : Object.values(v)) : [];
+                saveLocalCache();
                 renderAll();
+            }, err => {
+                console.warn(err);
+                setRtdbStatus('error', 'RTDB: Permission Denied');
             });
             onValue(ref(rtdb, 'orders'), snap => {
                 const v = snap.val();
                 orders = v ? (Array.isArray(v) ? v.filter(Boolean) : Object.values(v)) : [];
+                saveLocalCache();
                 renderAll();
             });
             onValue(ref(rtdb, 'config/storefront'), snap => {
@@ -507,6 +565,7 @@
                     if (Array.isArray(data.heroSlides)) heroSlides = data.heroSlides;
                     if (Array.isArray(data.squareSlides)) squareSlides = data.squareSlides;
                     if (data.staticBottomImage) staticBottomImage = data.staticBottomImage;
+                    saveLocalCache();
                     populateSettingsForm();
                     renderAdminBannerLists();
                 }
@@ -518,8 +577,18 @@
         }
 
         async function saveConfigToCloud() {
-            if (!rtdb) return showToast('Demo mode: Add Firebase apiKey to save live', 'warning');
-            await update(ref(rtdb, 'config/storefront'), { settings, heroSlides, squareSlides, staticBottomImage });
+            saveLocalCache();
+            if (!rtdb) {
+                showToast('Saved locally (Add Firebase API Key for live sync)', 'warning');
+                return;
+            }
+            try {
+                await update(ref(rtdb, 'config/storefront'), { settings, heroSlides, squareSlides, staticBottomImage });
+            } catch (err) {
+                console.error(err);
+                setRtdbStatus('error', 'RTDB: Write Failed');
+                showToast('Firebase write failed! Check RTDB Rules.', 'warning');
+            }
         }
 
         window.switchAdminTab = (tab) => {
@@ -651,8 +720,14 @@
             const id = 'MRC-' + Date.now();
             const productObj = { id, name, model, category: cat, price, oldPrice: Math.round(price * 1.08), stock, images, description: document.getElementById('prod-desc').value.trim(), specs: document.getElementById('prod-specs').value.split('\n').map(s => s.trim()).filter(Boolean), warranty: document.getElementById('prod-warranty').value.trim() };
 
-            if (rtdb) await set(ref(rtdb, `products/${id}`), productObj);
-            else { products.unshift(productObj); renderAll(); }
+            products.unshift(productObj);
+            saveLocalCache();
+            renderAll();
+
+            if (rtdb) {
+                try { await set(ref(rtdb, `products/${id}`), productObj); }
+                catch (err) { console.error(err); showToast('Local saved, RTDB write failed!', 'warning'); }
+            }
 
             if (document.getElementById('prod-feature-hero').checked) {
                 heroSlides.unshift({ id: 'HS-' + Date.now(), badge: `New • ${cat}`, title: name, desc: productObj.description, priceText: formatBDT(price), category: cat, image: images[0] });
@@ -682,13 +757,36 @@
                 specs: document.getElementById('edit-prod-specs').value.split('\n').map(s => s.trim()).filter(Boolean),
                 warranty: document.getElementById('edit-prod-warranty').value.trim()
             };
-            if (rtdb) await update(ref(rtdb, `products/${id}`), upd);
-            else { Object.assign(products.find(x => x.id === id), upd); renderAll(); }
+            const target = products.find(x => x.id === id);
+            if (target) Object.assign(target, upd);
+            saveLocalCache();
+            renderAll();
+
+            if (rtdb) {
+                try { await update(ref(rtdb, `products/${id}`), upd); }
+                catch (err) { console.error(err); showToast('Local saved, RTDB update failed!', 'warning'); }
+            }
             closeEditProductModal(); showToast('Product updated!', 'success');
         };
 
-        window.delProd = async (id) => { if (rtdb) await remove(ref(rtdb, `products/${id}`)); else { products = products.filter(x => x.id !== id); renderAll(); } showToast('Deleted', 'info'); };
-        window.chgStatus = async (id, st) => { if (rtdb) await update(ref(rtdb, `orders/${id}`), { status: st }); else { const o = orders.find(x => x.id === id); if (o) o.status = st; renderAll(); } showToast('Order status updated!', 'success'); };
+        window.delProd = async (id) => {
+            products = products.filter(x => x.id !== id);
+            saveLocalCache();
+            renderAll();
+            if (rtdb) {
+                try { await remove(ref(rtdb, `products/${id}`)); } catch (err) { console.error(err); }
+            }
+            showToast('Deleted', 'info');
+        };
+        window.chgStatus = async (id, st) => {
+            const o = orders.find(x => x.id === id); if (o) o.status = st;
+            saveLocalCache();
+            renderAll();
+            if (rtdb) {
+                try { await update(ref(rtdb, `orders/${id}`), { status: st }); } catch (err) { console.error(err); }
+            }
+            showToast('Order status updated!', 'success');
+        };
 
         window.generateBanglaMfsInstruction = (provider) => {
             const pName = provider === 'bkash' ? 'বিকাশ (bKash)' : 'নগদ (Nagad)';
