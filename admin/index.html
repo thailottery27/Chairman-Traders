@@ -76,7 +76,7 @@
             <button onclick="switchAdminTab('add-product')" data-admin-tab="add-product" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-circle-plus w-5 text-center text-violet-400"></i> Add Product (AI)</button>
             <button onclick="switchAdminTab('manage-products')" data-admin-tab="manage-products" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-boxes-stacked w-5 text-center"></i> Product List</button>
             <button onclick="switchAdminTab('orders')" data-admin-tab="orders" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-receipt w-5 text-center"></i> Orders <span id="admin-orders-badge" class="ml-auto bg-red-500/20 text-red-300 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span></button>
-            <button onclick="switchAdminTab('settings')" data-admin-tab="settings" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-gear w-5 text-center text-amber-400"></i> Settings & Backup</button>
+            <button onclick="switchAdminTab('settings')" data-admin-tab="settings" class="admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white"><i class="fa-solid fa-gear w-5 text-center text-amber-400"></i> Settings & Payments</button>
         </nav>
         <div class="p-3 border-t border-slate-700/80 space-y-2">
             <div id="firebase-status" class="text-[10px] px-2.5 py-1.5 rounded-lg bg-slate-800 text-amber-300 flex items-center gap-1.5">
@@ -88,12 +88,19 @@
 
     <!-- Main Area -->
     <div class="flex-1 flex flex-col min-w-0">
-        <header class="bg-white border-b border-slate-200 px-5 py-3.5 flex items-center justify-between gap-4 sticky top-0 z-20">
+        <header class="bg-white border-b border-slate-200 px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
             <div>
                 <h1 id="admin-page-title" class="text-base sm:text-xl font-bold text-slateDark">Dashboard Overview</h1>
-                <p class="text-[11px] text-slate-500">Chairman Traders, Chowmuhani Bazar, Saidpur, Nilphamari</p>
+                <p id="draft-status-text" class="text-[11px] text-slate-500">All changes are published live.</p>
             </div>
-            <button onclick="switchAdminTab('add-product')" class="bg-marcel hover:bg-marcel-dark text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition"><i class="fa-solid fa-plus mr-1"></i> New Product</button>
+            <div class="flex items-center gap-2">
+                <button id="publish-live-btn" onclick="publishAllChangesToLive()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Publish Changes</span>
+                    <span id="unpublished-dot" class="hidden w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
+                </button>
+                <button onclick="switchAdminTab('add-product')" class="bg-marcel hover:bg-marcel-dark text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition"><i class="fa-solid fa-plus mr-1"></i> New Product</button>
+            </div>
         </header>
 
         <main class="p-4 sm:p-6 flex-1 overflow-y-auto">
@@ -122,7 +129,7 @@
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="bg-slate-50 border-b px-5 py-3.5">
                             <h2 class="text-sm sm:text-base font-bold text-slateDark"><i class="fa-solid fa-images text-sky-600 mr-1.5"></i> Image Slider (Top Right - Animated)</h2>
-                            <p class="text-[11px] text-slate-500">Choose from device or paste URL.</p>
+                            <p class="text-[11px] text-slate-500">Choose from device or paste URL. Click Publish to make live.</p>
                         </div>
                         <div class="p-4 space-y-3">
                             <form id="add-square-form" onsubmit="handleAddSquareSlide(event)" class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border border-dashed border-slate-300">
@@ -133,7 +140,7 @@
                                 <div id="square-file-status" class="text-[10px] text-emerald-700"></div>
                                 <input type="text" id="square-url" placeholder="Or paste Image URL (https://...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-marcel">
                                 <input type="text" id="square-caption" placeholder="Caption (optional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-marcel">
-                                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-4 rounded-xl text-xs shadow transition"><i class="fa-solid fa-plus mr-1"></i> Add to Slider</button>
+                                <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-4 rounded-xl text-xs shadow transition"><i class="fa-solid fa-plus mr-1"></i> Save to Draft Slider</button>
                             </form>
                             <div id="admin-square-list" class="grid grid-cols-2 gap-2.5"></div>
                         </div>
@@ -152,7 +159,7 @@
                                 </label>
                                 <div id="static-bottom-file-status" class="text-[10px] text-emerald-700"></div>
                                 <input type="text" id="static-bottom-url" placeholder="Or paste Image URL (https://...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-marcel">
-                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-xl text-xs shadow transition"><i class="fa-solid fa-floppy-disk mr-1"></i> Save Static Image</button>
+                                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-xl text-xs shadow transition"><i class="fa-solid fa-floppy-disk mr-1"></i> Save Static Image to Draft</button>
                             </form>
                             <div class="rounded-xl border overflow-hidden bg-slateDark aspect-[4/3] max-w-[240px] mx-auto">
                                 <img id="admin-static-bottom-preview" src="" alt="Static Preview" class="w-full h-full object-cover">
@@ -179,7 +186,7 @@
                                     <i class="fa-solid fa-folder-open text-amber-400"></i> <span id="hero-file-label">Choose from Device</span>
                                     <input type="file" id="hero-slide-file" accept="image/*" onchange="previewHeroSlideFile(event)" class="hidden">
                                 </label>
-                                <button type="submit" class="w-full bg-marcel hover:bg-marcel-dark text-white font-bold py-2.5 rounded-xl text-xs shadow transition"><i class="fa-solid fa-plus mr-1"></i> Add Hero Banner</button>
+                                <button type="submit" class="w-full bg-marcel hover:bg-marcel-dark text-white font-bold py-2.5 rounded-xl text-xs shadow transition"><i class="fa-solid fa-plus mr-1"></i> Save Banner to Draft</button>
                             </div>
                         </form>
                         <div id="admin-hero-slides-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
@@ -190,7 +197,7 @@
             <!-- 3. ADD PRODUCT (AI) -->
             <div id="admin-tab-add-product" class="hidden max-w-4xl mx-auto animate-fade-in-up">
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="bg-slate-50 border-b px-5 py-3.5"><h2 class="text-base font-bold text-slateDark"><i class="fa-solid fa-circle-plus text-marcel mr-1.5"></i> Add New Product</h2></div>
+                    <div class="bg-slate-50 border-b px-5 py-3.5"><h2 class="text-base font-bold text-slateDark"><i class="fa-solid fa-circle-plus text-marcel mr-1.5"></i> Add New Product (Saves as Draft until Published)</h2></div>
                     <form id="add-product-form" onsubmit="handleAddProduct(event)" class="p-5 space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div><label class="block text-xs font-semibold mb-1">Product Name *</label><input type="text" id="prod-name" required placeholder="e.g. Marcel 250L Fridge" class="w-full px-3 py-2 rounded-xl border text-sm"></div>
@@ -229,7 +236,7 @@
                         </label>
                         <div class="flex justify-end gap-2 pt-2 border-t">
                             <button type="reset" onclick="uploadedImagesBuffer=[]; document.getElementById('uploaded-preview-count').textContent='';" class="px-4 py-2 rounded-xl border text-xs font-semibold">Reset</button>
-                            <button type="submit" class="px-5 py-2 rounded-xl bg-marcel hover:bg-marcel-dark text-white text-xs sm:text-sm font-bold shadow">Publish Product</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-marcel hover:bg-marcel-dark text-white text-xs sm:text-sm font-bold shadow">Save Product to Draft</button>
                         </div>
                     </form>
                 </div>
@@ -259,15 +266,15 @@
                 </div>
             </div>
 
-            <!-- 6. SETTINGS & BACKUP -->
+            <!-- 6. SETTINGS & PAYMENTS -->
             <div id="admin-tab-settings" class="hidden max-w-3xl mx-auto space-y-5 animate-fade-in-up">
                 <form id="settings-form" onsubmit="handleSaveSettings(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="bg-slate-50 border-b px-5 py-3.5"><h2 class="text-base font-bold text-slateDark"><i class="fa-solid fa-gear text-marcel mr-1.5"></i> Showroom, Logo, EMI & Payment Settings</h2></div>
+                    <div class="bg-slate-50 border-b px-5 py-3.5"><h2 class="text-base font-bold text-slateDark"><i class="fa-solid fa-gear text-marcel mr-1.5"></i> Showroom, Logo, COD Advance, EMI &amp; bKash/Nagad (API Ready)</h2></div>
                     <div class="p-5 space-y-4 text-xs sm:text-sm">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div><label class="block text-xs font-semibold mb-1">Highlight Offer Banner</label><input type="text" id="set-offer" required class="w-full px-3 py-2 rounded-xl border"></div>
+                            <div><label class="block text-xs font-semibold mb-1">Highlight Offer Banner (Animated)</label><input type="text" id="set-offer" required class="w-full px-3 py-2 rounded-xl border"></div>
                             <div>
-                                <label class="block text-xs font-semibold mb-1">Custom Logo (Device or URL)</label>
+                                <label class="block text-xs font-semibold mb-1">Custom Logo (Fits without white border)</label>
                                 <div class="flex gap-2">
                                     <input type="text" id="set-logo-url" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl border text-xs">
                                     <label class="px-3 py-2 rounded-xl border bg-slate-50 hover:bg-slate-100 text-xs font-bold cursor-pointer shrink-0">
@@ -277,16 +284,61 @@
                                 </div>
                             </div>
                         </div>
-                        <div><label class="block text-xs font-semibold mb-1">Showroom Address</label><input type="text" id="set-address" required class="w-full px-3 py-2 rounded-xl border"></div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div><label class="block text-xs font-semibold mb-1">Phone</label><input type="text" id="set-phone" required class="w-full px-3 py-2 rounded-xl border"></div>
-                            <div><label class="block text-xs font-semibold mb-1">Email</label><input type="email" id="set-email" required class="w-full px-3 py-2 rounded-xl border"></div>
-                            <div><label class="block text-xs font-semibold mb-1">Facebook URL</label><input type="url" id="set-fb" required class="w-full px-3 py-2 rounded-xl border"></div>
-                            <div><label class="block text-xs font-semibold mb-1">WhatsApp Number</label><input type="text" id="set-wa" required class="w-full px-3 py-2 rounded-xl border"></div>
+
+                        <!-- A-to-Z Website Text Editor -->
+                        <div class="pt-3 border-t space-y-3">
+                            <div class="font-bold text-slateDark"><i class="fa-solid fa-font text-marcel mr-1"></i> A-to-Z Website Text Editor</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <div><label class="block font-semibold mb-1">Site Name</label><input id="txt-site-name" class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block font-semibold mb-1">Site Tagline</label><input id="txt-site-tagline" class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block font-semibold mb-1">Search Placeholder</label><input id="txt-search-placeholder" class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block font-semibold mb-1">Track Order Button Text</label><input id="txt-track-btn" class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block font-semibold mb-1">Cart Button Text</label><input id="txt-cart-btn" class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block font-semibold mb-1">Static Side Image Caption</label><input id="txt-static-badge" class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block font-semibold mb-1">Products Section Title</label><input id="txt-section-title" class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block font-semibold mb-1">Footer Contact Heading</label><input id="txt-contact-heading" class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block font-semibold mb-1">Footer Connect Heading</label><input id="txt-connect-heading" class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block font-semibold mb-1">Copyright Text</label><input id="txt-copyright" class="w-full px-3 py-2 rounded-xl border"></div>
+                            </div>
+                            <div class="text-xs"><label class="block font-semibold mb-1">Footer Description</label><textarea id="txt-footer-desc" rows="2" class="w-full px-3 py-2 rounded-xl border"></textarea></div>
+                        </div>
+
+                        <!-- Cash on Delivery (COD) Advance Charge Control -->
+                        <div class="pt-3 border-t space-y-2 text-xs">
+                            <div class="font-bold text-amber-700"><i class="fa-solid fa-truck mr-1"></i> Cash on Delivery (Advance Charge &amp; Instruction)</div>
+                            <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl space-y-2">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block font-semibold mb-1">Advance Type</label>
+                                        <select id="cod-adv-type" class="w-full px-2.5 py-1.5 rounded-lg border bg-white">
+                                            <option value="fixed">Fixed Amount (৳ টাকা)</option>
+                                            <option value="percent">Percentage (% শতাংশ)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block font-semibold mb-1">Advance Value</label>
+                                        <input id="cod-adv-amount" type="number" min="0" placeholder="e.g. 500 or 10" class="w-full px-2.5 py-1.5 rounded-lg border bg-white">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block font-semibold mb-1">COD Instruction (Shown to Customer)</label>
+                                    <textarea id="cod-instruction" rows="2" placeholder="ক্যাশ অন ডেলিভারিতে কত টাকা আগে পে করতে হবে তার নিয়ম লিখুন..." class="w-full px-2.5 py-1.5 rounded-lg border bg-white"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t space-y-3">
+                            <div><label class="block text-xs font-semibold mb-1">Showroom Address</label><input type="text" id="set-address" required class="w-full px-3 py-2 rounded-xl border"></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div><label class="block text-xs font-semibold mb-1">Phone</label><input type="text" id="set-phone" required class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block text-xs font-semibold mb-1">Email</label><input type="email" id="set-email" required class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block text-xs font-semibold mb-1">Facebook URL</label><input type="url" id="set-fb" required class="w-full px-3 py-2 rounded-xl border"></div>
+                                <div><label class="block text-xs font-semibold mb-1">WhatsApp Number</label><input type="text" id="set-wa" required class="w-full px-3 py-2 rounded-xl border"></div>
+                            </div>
                         </div>
 
                         <div class="pt-3 border-t space-y-2">
-                            <div class="font-bold text-indigo-700"><i class="fa-solid fa-calculator mr-1"></i> EMI Control (Down Payment % & Service Charge %)</div>
+                            <div class="font-bold text-indigo-700"><i class="fa-solid fa-calculator mr-1"></i> EMI Control (3, 6, 12 Months Down Payment % &amp; Service Charge %)</div>
                             <div class="grid grid-cols-3 gap-2 text-xs">
                                 <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200"><div class="font-bold mb-1">3 Months</div>DP % <input id="emi-dp-3" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white">SC % <input id="emi-sc-3" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white"></div>
                                 <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200"><div class="font-bold mb-1">6 Months</div>DP % <input id="emi-dp-6" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white">SC % <input id="emi-sc-6" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white"></div>
@@ -294,11 +346,23 @@
                             </div>
                         </div>
 
+                        <!-- bKash & Nagad Settings (Personal / Agent / Merchant + Future API Ready) -->
                         <div class="pt-3 border-t grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                             <div class="bg-pink-50 border border-pink-200 p-3 rounded-xl space-y-2">
                                 <div class="font-bold text-pink-700 flex justify-between"><span>bKash Settings</span><button type="button" onclick="generateBanglaMfsInstruction('bkash')" class="underline text-[11px]">AI বাংলা ইন্সট্রাকশন</button></div>
                                 <input id="set-bkash-num" placeholder="bKash Number" class="w-full px-2.5 py-1.5 rounded border bg-white">
-                                <select id="set-bkash-type" class="w-full px-2.5 py-1.5 rounded border bg-white"><option value="Personal">Personal (Send Money)</option><option value="Agent">Agent (Cash Out)</option></select>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <select id="set-bkash-type" class="w-full px-2 py-1.5 rounded border bg-white">
+                                        <option value="Personal">Personal (Send Money)</option>
+                                        <option value="Agent">Agent (Cash Out)</option>
+                                        <option value="Merchant">Merchant (Payment)</option>
+                                    </select>
+                                    <select id="set-bkash-apimode" class="w-full px-2 py-1.5 rounded border bg-white">
+                                        <option value="manual">Manual Verify</option>
+                                        <option value="api">Auto API (Future)</option>
+                                    </select>
+                                </div>
+                                <input id="set-bkash-apikey" placeholder="bKash API Key / Endpoint (optional)" class="w-full px-2.5 py-1.5 rounded border bg-white">
                                 <div class="flex gap-1.5">
                                     <input id="set-bkash-logo" placeholder="bKash Logo URL" class="flex-1 px-2.5 py-1.5 rounded border bg-white">
                                     <label class="px-2.5 py-1.5 rounded border bg-white font-bold cursor-pointer">Device<input type="file" accept="image/*" onchange="uploadSingleImageToInput(event, 'set-bkash-logo')" class="hidden"></label>
@@ -308,7 +372,18 @@
                             <div class="bg-orange-50 border border-orange-200 p-3 rounded-xl space-y-2">
                                 <div class="font-bold text-orange-700 flex justify-between"><span>Nagad Settings</span><button type="button" onclick="generateBanglaMfsInstruction('nagad')" class="underline text-[11px]">AI বাংলা ইন্সট্রাকশন</button></div>
                                 <input id="set-nagad-num" placeholder="Nagad Number" class="w-full px-2.5 py-1.5 rounded border bg-white">
-                                <select id="set-nagad-type" class="w-full px-2.5 py-1.5 rounded border bg-white"><option value="Personal">Personal (Send Money)</option><option value="Agent">Agent (Cash Out)</option></select>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <select id="set-nagad-type" class="w-full px-2 py-1.5 rounded border bg-white">
+                                        <option value="Personal">Personal (Send Money)</option>
+                                        <option value="Agent">Agent (Cash Out)</option>
+                                        <option value="Merchant">Merchant (Payment)</option>
+                                    </select>
+                                    <select id="set-nagad-apimode" class="w-full px-2 py-1.5 rounded border bg-white">
+                                        <option value="manual">Manual Verify</option>
+                                        <option value="api">Auto API (Future)</option>
+                                    </select>
+                                </div>
+                                <input id="set-nagad-apikey" placeholder="Nagad API Key / Endpoint (optional)" class="w-full px-2.5 py-1.5 rounded border bg-white">
                                 <div class="flex gap-1.5">
                                     <input id="set-nagad-logo" placeholder="Nagad Logo URL" class="flex-1 px-2.5 py-1.5 rounded border bg-white">
                                     <label class="px-2.5 py-1.5 rounded border bg-white font-bold cursor-pointer">Device<input type="file" accept="image/*" onchange="uploadSingleImageToInput(event, 'set-nagad-logo')" class="hidden"></label>
@@ -317,11 +392,13 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="w-full bg-marcel hover:bg-marcel-dark text-white font-bold py-2.5 rounded-xl text-sm shadow">Save All Live Settings to Realtime DB</button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button type="submit" class="w-full bg-marcel hover:bg-marcel-dark text-white font-bold py-2.5 rounded-xl text-sm shadow">Save Settings to Draft</button>
+                            <button type="button" onclick="publishAllChangesToLive()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Publish Live Now</button>
+                        </div>
                     </div>
                 </form>
 
-                <!-- Change Admin Password -->
                 <form onsubmit="handleChangeAdminPassword(event)" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
                     <h3 class="font-bold text-sm text-slateDark"><i class="fa-solid fa-key text-amber-500 mr-1.5"></i> Change Admin Password</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -332,7 +409,7 @@
                 </form>
 
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-                    <h3 class="font-bold text-sm text-slateDark"><i class="fa-solid fa-database text-indigo-600 mr-1.5"></i> Backup & Restore (JSON)</h3>
+                    <h3 class="font-bold text-sm text-slateDark"><i class="fa-solid fa-database text-indigo-600 mr-1.5"></i> Backup &amp; Restore (JSON)</h3>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="exportBackupJSON()" class="px-4 py-2 rounded-xl bg-slateDark text-white text-xs font-bold"><i class="fa-solid fa-download mr-1"></i> Export JSON</button>
                         <label class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer hover:bg-slate-50"><i class="fa-solid fa-upload mr-1"></i> Import JSON <input type="file" accept="application/json" onchange="importBackupJSON(event)" class="hidden"></label>
@@ -372,10 +449,15 @@
                 <div><label class="block text-xs font-semibold mb-1">Warranty</label><input type="text" id="edit-prod-warranty" class="w-full px-3 py-2 rounded-xl border text-xs"></div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeEditProductModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold">Cancel</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-marcel text-white text-xs font-bold">Save Changes</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-marcel text-white text-xs font-bold">Save to Draft</button>
                 </div>
             </form>
         </div>
+    </div>
+
+    <!-- Screenshot Preview Modal -->
+    <div id="screenshot-modal" onclick="this.classList.add('hidden'); this.classList.remove('flex');" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/80 p-4 cursor-zoom-out">
+        <img id="screenshot-modal-img" src="" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl border-2 border-white">
     </div>
 
     <!-- Printable Invoice Modal -->
@@ -399,7 +481,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getDatabase, ref, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "YOUR_API_KEY",
@@ -412,8 +494,21 @@
         };
 
         let rtdb = null;
-        let isRtdbReady = false;
         const stEl = document.getElementById('firebase-status');
+        let hasUnpublishedChanges = false;
+
+        function markDraftDirty(msg = 'Unpublished changes! Click "Publish Changes" to make live.') {
+            hasUnpublishedChanges = true;
+            const dot = document.getElementById('unpublished-dot'); if (dot) dot.classList.remove('hidden');
+            const st = document.getElementById('draft-status-text');
+            if (st) { st.textContent = msg; st.className = 'text-[11px] font-bold text-amber-600'; }
+        }
+        function markDraftClean() {
+            hasUnpublishedChanges = false;
+            const dot = document.getElementById('unpublished-dot'); if (dot) dot.classList.add('hidden');
+            const st = document.getElementById('draft-status-text');
+            if (st) { st.textContent = 'All changes are published live.'; st.className = 'text-[11px] text-emerald-600 font-semibold'; }
+        }
 
         function setRtdbStatus(state, text) {
             if (!stEl) return;
@@ -433,14 +528,10 @@
             if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY" && firebaseConfig.databaseURL) {
                 const app = initializeApp(firebaseConfig);
                 rtdb = getDatabase(app);
-                setRtdbStatus('connected', 'RTDB: Live Sync Active');
+                setRtdbStatus('connected', 'RTDB: Ready to Publish');
                 onValue(ref(rtdb, '.info/connected'), snap => {
-                    if (snap.val() === true) {
-                        isRtdbReady = true;
-                        setRtdbStatus('connected', 'RTDB: Connected');
-                    } else {
-                        setRtdbStatus('warning', 'RTDB: Reconnecting...');
-                    }
+                    if (snap.val() === true) setRtdbStatus('connected', 'RTDB: Connected');
+                    else setRtdbStatus('warning', 'RTDB: Reconnecting...');
                 });
             } else {
                 setRtdbStatus('warning', 'RTDB: Local Sync (Add API Key)');
@@ -489,10 +580,28 @@
             logoUrl: '', offerBanner: 'Special Offer: Easy EMI & Cash Discount at Chairman Traders, Saidpur!',
             address: 'Chairman Traders, Chowmuhani Bazar, Saidpur, Nilphamari', phone: '+880 1700-000000',
             email: 'chairmantraders.marcel@gmail.com', fbUrl: 'https://facebook.com', waNumber: '8801700000000',
+            cod: {
+                advanceType: 'fixed',
+                advanceAmount: 500,
+                instruction: 'ক্যাশ অন ডেলিভারি অর্ডার কনফার্ম করতে ডেলিভারি চার্জ বাবদ অগ্রিম পেমেন্ট করতে হবে। বাকি টাকা পণ্য হাতে পেয়ে পরিশোধ করবেন।'
+            },
+            texts: {
+                siteName: 'Chairman Traders',
+                siteTagline: 'Authorized Marcel Showroom',
+                searchPlaceholder: 'Search Marcel Fridge, TV, AC, Model...',
+                trackBtnText: 'Track Order',
+                cartBtnText: 'Cart',
+                staticBadgeText: 'Official Warranty & Easy EMI',
+                sectionTitle: 'All Products',
+                footerDesc: '100% authentic Marcel refrigerators, freezers, smart LED TVs, air conditioners, and home appliances with official warranty and easy EMI facilities.',
+                contactHeading: 'Contact Us',
+                connectHeading: 'Connect With Us',
+                copyright: '© 2027 Chairman Traders - Authorized Marcel Showroom, Saidpur. All rights reserved.'
+            },
             emi: { 3: { dp: 25, sc: 0 }, 6: { dp: 20, sc: 0 }, 12: { dp: 15, sc: 5 } },
             mfs: {
-                bkash: { number: '01700000000', type: 'Personal', logo: '', instruction: 'bKash-এ Send Money করে TrxID নিচে দিন।' },
-                nagad: { number: '01700000000', type: 'Personal', logo: '', instruction: 'Nagad-এ Send Money করে TrxID নিচে দিন।' }
+                bkash: { number: '01700000000', type: 'Personal', apiMode: 'manual', apiKey: '', logo: '', instruction: 'bKash-এ টাকা পাঠিয়ে স্ক্রিনশট ও TrxID নিচে দিন।' },
+                nagad: { number: '01700000000', type: 'Personal', apiMode: 'manual', apiKey: '', logo: '', instruction: 'Nagad-এ টাকা পাঠিয়ে স্ক্রিনশট ও TrxID নিচে দিন।' }
             }
         };
         let products = [], orders = [], heroSlides = [], squareSlides = [], staticBottomImage = 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80';
@@ -501,16 +610,14 @@
 
         const LOCAL_KEY = 'ct_rtdb_cache_v1';
         function saveLocalCache() {
-            try {
-                localStorage.setItem(LOCAL_KEY, JSON.stringify({ settings, products, orders, heroSlides, squareSlides, staticBottomImage }));
-            } catch {}
+            try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ settings, products, orders, heroSlides, squareSlides, staticBottomImage })); } catch {}
         }
         function loadLocalCache() {
             try {
                 const raw = localStorage.getItem(LOCAL_KEY);
                 if (!raw) return;
                 const d = JSON.parse(raw);
-                if (d.settings) settings = { ...settings, ...d.settings };
+                if (d.settings) settings = { ...settings, ...d.settings, cod: { ...settings.cod, ...(d.settings.cod || {}) }, texts: { ...settings.texts, ...(d.settings.texts || {}) } };
                 if (Array.isArray(d.products)) products = d.products;
                 if (Array.isArray(d.orders)) orders = d.orders;
                 if (Array.isArray(d.heroSlides)) heroSlides = d.heroSlides;
@@ -539,57 +646,65 @@
             });
             showToast(`${files.length} image(s) added!`, 'success');
         };
+        window.viewOrderScreenshot = (src) => {
+            document.getElementById('screenshot-modal-img').src = src;
+            document.getElementById('screenshot-modal').classList.remove('hidden');
+            document.getElementById('screenshot-modal').classList.add('flex');
+        };
 
         loadLocalCache();
 
         if (rtdb) {
             onValue(ref(rtdb, 'products'), snap => {
+                if (hasUnpublishedChanges) return;
                 const v = snap.val();
                 products = v ? (Array.isArray(v) ? v.filter(Boolean) : Object.values(v)) : [];
-                saveLocalCache();
-                renderAll();
-            }, err => {
-                console.warn(err);
-                setRtdbStatus('error', 'RTDB: Permission Denied');
-            });
+                saveLocalCache(); renderAll();
+            }, err => { console.warn(err); setRtdbStatus('error', 'RTDB: Permission Denied'); });
             onValue(ref(rtdb, 'orders'), snap => {
                 const v = snap.val();
                 orders = v ? (Array.isArray(v) ? v.filter(Boolean) : Object.values(v)) : [];
-                saveLocalCache();
                 renderAll();
             });
             onValue(ref(rtdb, 'config/storefront'), snap => {
+                if (hasUnpublishedChanges) return;
                 const data = snap.val();
                 if (data) {
-                    if (data.settings) settings = { ...settings, ...data.settings };
+                    if (data.settings) settings = { ...settings, ...data.settings, cod: { ...settings.cod, ...(data.settings.cod || {}) }, texts: { ...settings.texts, ...(data.settings.texts || {}) } };
                     if (Array.isArray(data.heroSlides)) heroSlides = data.heroSlides;
                     if (Array.isArray(data.squareSlides)) squareSlides = data.squareSlides;
                     if (data.staticBottomImage) staticBottomImage = data.staticBottomImage;
-                    saveLocalCache();
-                    populateSettingsForm();
-                    renderAdminBannerLists();
+                    saveLocalCache(); populateSettingsForm(); renderAdminBannerLists();
                 }
             });
             onValue(ref(rtdb, 'config/adminPassHash'), snap => {
-                const h = snap.val();
-                if (h) { try { adminPassword = atob(h); } catch {} }
+                const h = snap.val(); if (h) { try { adminPassword = atob(h); } catch {} }
             });
         }
 
-        async function saveConfigToCloud() {
+        window.publishAllChangesToLive = async () => {
             saveLocalCache();
             if (!rtdb) {
-                showToast('Saved locally (Add Firebase API Key for live sync)', 'warning');
-                return;
+                markDraftClean();
+                return showToast('Published locally! Add Firebase API Key to push live.', 'warning');
             }
+            const btn = document.getElementById('publish-live-btn');
+            if (btn) btn.disabled = true;
             try {
+                const productsMap = {};
+                products.forEach(p => { if (p && p.id) productsMap[p.id] = p; });
+                await set(ref(rtdb, 'products'), productsMap);
                 await update(ref(rtdb, 'config/storefront'), { settings, heroSlides, squareSlides, staticBottomImage });
+                markDraftClean();
+                showToast('Published live to website successfully!', 'success');
             } catch (err) {
                 console.error(err);
-                setRtdbStatus('error', 'RTDB: Write Failed');
-                showToast('Firebase write failed! Check RTDB Rules.', 'warning');
+                setRtdbStatus('error', 'RTDB: Publish Failed');
+                showToast('Publish failed! Check Firebase RTDB Rules.', 'warning');
+            } finally {
+                if (btn) btn.disabled = false;
             }
-        }
+        };
 
         window.switchAdminTab = (tab) => {
             ['dashboard', 'banners', 'add-product', 'manage-products', 'orders', 'settings'].forEach(t => {
@@ -600,14 +715,30 @@
                     ? 'admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition bg-marcel text-white shadow-sm'
                     : 'admin-nav-btn flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition text-slate-300 hover:bg-slate-800 hover:text-white';
             });
-            const titles = { dashboard: 'Dashboard Overview', banners: 'Banners & Sliders Management', 'add-product': 'Add Product (AI Assisted)', 'manage-products': 'Product List Management', orders: 'Customer Orders', settings: 'Showroom Settings & Backup' };
+            const titles = { dashboard: 'Dashboard Overview', banners: 'Banners & Sliders Management', 'add-product': 'Add Product (AI Assisted)', 'manage-products': 'Product List Management', orders: 'Customer Orders', settings: 'Settings & Payments (API Ready)' };
             document.getElementById('admin-page-title').textContent = titles[tab];
             if (tab === 'banners') renderAdminBannerLists();
         };
 
         function populateSettingsForm() {
+            const t = settings.texts || {};
+            const cod = settings.cod || { advanceType: 'fixed', advanceAmount: 500, instruction: '' };
             setVal('set-offer', settings.offerBanner);
             setVal('set-logo-url', settings.logoUrl);
+            setVal('cod-adv-type', cod.advanceType || 'fixed');
+            setVal('cod-adv-amount', cod.advanceAmount ?? 500);
+            setVal('cod-instruction', cod.instruction);
+            setVal('txt-site-name', t.siteName);
+            setVal('txt-site-tagline', t.siteTagline);
+            setVal('txt-search-placeholder', t.searchPlaceholder);
+            setVal('txt-track-btn', t.trackBtnText);
+            setVal('txt-cart-btn', t.cartBtnText);
+            setVal('txt-static-badge', t.staticBadgeText);
+            setVal('txt-section-title', t.sectionTitle);
+            setVal('txt-contact-heading', t.contactHeading);
+            setVal('txt-connect-heading', t.connectHeading);
+            setVal('txt-copyright', t.copyright);
+            setVal('txt-footer-desc', t.footerDesc);
             setVal('set-address', settings.address);
             setVal('set-phone', settings.phone);
             setVal('set-email', settings.email);
@@ -617,16 +748,24 @@
                 setVal(`emi-dp-${m}`, settings.emi?.[m]?.dp ?? 20);
                 setVal(`emi-sc-${m}`, settings.emi?.[m]?.sc ?? 0);
             });
-            setVal('set-bkash-num', settings.mfs?.bkash?.number);
-            setVal('set-bkash-type', settings.mfs?.bkash?.type || 'Personal');
-            setVal('set-bkash-logo', settings.mfs?.bkash?.logo);
-            setVal('set-bkash-inst', settings.mfs?.bkash?.instruction);
-            setVal('set-nagad-num', settings.mfs?.nagad?.number);
-            setVal('set-nagad-type', settings.mfs?.nagad?.type || 'Personal');
-            setVal('set-nagad-logo', settings.mfs?.nagad?.logo);
-            setVal('set-nagad-inst', settings.mfs?.nagad?.instruction);
+            ['bkash', 'nagad'].forEach(p => {
+                setVal(`set-${p}-num`, settings.mfs?.[p]?.number);
+                setVal(`set-${p}-type`, settings.mfs?.[p]?.type || 'Personal');
+                setVal(`set-${p}-apimode`, settings.mfs?.[p]?.apiMode || 'manual');
+                setVal(`set-${p}-apikey`, settings.mfs?.[p]?.apiKey || '');
+                setVal(`set-${p}-logo`, settings.mfs?.[p]?.logo);
+                setVal(`set-${p}-inst`, settings.mfs?.[p]?.instruction);
+            });
             const logoBox = document.getElementById('admin-logo-box');
-            if (logoBox) logoBox.innerHTML = settings.logoUrl ? `<img src="${settings.logoUrl}" class="w-full h-full object-contain bg-white p-0.5">` : 'CT';
+            if (logoBox) {
+                if (settings.logoUrl) {
+                    logoBox.classList.remove('bg-marcel');
+                    logoBox.innerHTML = `<img src="${settings.logoUrl}" class="w-full h-full object-cover">`;
+                } else {
+                    logoBox.classList.add('bg-marcel');
+                    logoBox.innerHTML = 'CT';
+                }
+            }
         }
 
         function renderAll() {
@@ -645,7 +784,7 @@
             ).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400 text-xs">No products yet.</td></tr>';
 
             document.getElementById('admin-orders-tbody').innerHTML = orders.map(o =>
-                `<tr class="align-top"><td class="px-4 py-3 font-bold">${o.id}<div class="text-[10px] text-slate-400">${o.date || ''}</div></td><td class="px-4 py-3 text-xs"><div class="font-bold">${o.customerName}</div><div>${o.phone}</div><div class="text-slate-500">${o.address || ''}</div></td><td class="px-4 py-3 text-xs">${(o.items || []).map(i => `• ${i.name} x${i.qty}`).join('<br>')}</td><td class="px-4 py-3"><div class="font-bold text-marcel">${formatBDT(o.total)}</div><div class="text-[10px]">${o.payment} ${o.trxId ? `<br>Trx: ${o.trxId}` : ''}</div></td><td class="px-4 py-3"><select onchange="chgStatus('${o.id}',this.value)" class="text-xs font-bold px-2 py-1 rounded border ${statusClass(o.status)}"><option value="Pending" ${o.status==='Pending'?'selected':''}>Pending</option><option value="Processing" ${o.status==='Processing'?'selected':''}>Processing</option><option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option></select></td><td class="px-4 py-3 text-right"><button onclick="openInvoice('${o.id}')" class="px-2.5 py-1 rounded bg-slate-100 text-xs font-bold">Print</button></td></tr>`
+                `<tr class="align-top"><td class="px-4 py-3 font-bold">${o.id}<div class="text-[10px] text-slate-400">${o.date || ''}</div></td><td class="px-4 py-3 text-xs"><div class="font-bold">${o.customerName}</div><div>${o.phone}</div><div class="text-slate-500">${o.address || ''}</div></td><td class="px-4 py-3 text-xs">${(o.items || []).map(i => `• ${i.name} x${i.qty}`).join('<br>')}</td><td class="px-4 py-3"><div class="font-bold text-marcel">${formatBDT(o.total)}</div><div class="text-[10px]">${o.payment} ${o.trxId ? `<br>Trx: <strong>${o.trxId}</strong>` : ''}${o.screenshot ? `<br><button onclick="viewOrderScreenshot('${o.screenshot}')" class="mt-1 px-2 py-0.5 rounded bg-pink-100 text-pink-700 font-bold hover:underline">View Screenshot</button>` : ''}</div></td><td class="px-4 py-3"><select onchange="chgStatus('${o.id}',this.value)" class="text-xs font-bold px-2 py-1 rounded border ${statusClass(o.status)}"><option value="Pending" ${o.status==='Pending'?'selected':''}>Pending</option><option value="Processing" ${o.status==='Processing'?'selected':''}>Processing</option><option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option></select></td><td class="px-4 py-3 text-right"><button onclick="openInvoice('${o.id}')" class="px-2.5 py-1 rounded bg-slate-100 text-xs font-bold">Print</button></td></tr>`
             ).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400 text-xs">No orders yet.</td></tr>';
         }
 
@@ -660,35 +799,36 @@
         }
 
         window.previewSquareSlideFiles = (e) => { squareUploadBuffer = []; Array.from(e.target.files || []).forEach(f => { const r = new FileReader(); r.onload = ev => { squareUploadBuffer.push(ev.target.result); document.getElementById('square-file-status').textContent = `${squareUploadBuffer.length} image(s) ready`; }; r.readAsDataURL(f); }); };
-        window.handleAddSquareSlide = async (e) => {
+        window.handleAddSquareSlide = (e) => {
             e.preventDefault();
             const imgs = [...squareUploadBuffer]; const u = document.getElementById('square-url').value.trim(); if (u) imgs.push(u);
             if (!imgs.length) return showToast('Select an image or paste a URL', 'warning');
             const cap = document.getElementById('square-caption').value.trim();
             imgs.forEach((im, i) => squareSlides.push({ id: `SQ-${Date.now()}-${i}`, image: im, caption: cap }));
             squareUploadBuffer = []; document.getElementById('square-file-status').textContent = ''; e.target.reset();
-            renderAdminBannerLists(); await saveConfigToCloud(); showToast('Added to slider!', 'success');
+            renderAdminBannerLists(); markDraftDirty(); showToast('Saved to draft! Click Publish Changes.', 'info');
         };
-        window.deleteSquareSlide = async (id) => { squareSlides = squareSlides.filter(s => s.id !== id); renderAdminBannerLists(); await saveConfigToCloud(); };
+        window.deleteSquareSlide = (id) => { squareSlides = squareSlides.filter(s => s.id !== id); renderAdminBannerLists(); markDraftDirty(); };
 
         window.previewStaticBottomFile = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { staticBottomUploadBuffer = ev.target.result; document.getElementById('admin-static-bottom-preview').src = staticBottomUploadBuffer; document.getElementById('static-bottom-file-status').textContent = `Ready: ${f.name}`; }; r.readAsDataURL(f); };
-        window.handleSaveStaticBottomImage = async (e) => {
+        window.handleSaveStaticBottomImage = (e) => {
             e.preventDefault();
             const im = staticBottomUploadBuffer || document.getElementById('static-bottom-url').value.trim();
             if (!im) return showToast('Select an image or paste a URL', 'warning');
             staticBottomImage = im; staticBottomUploadBuffer = ''; document.getElementById('static-bottom-file-status').textContent = ''; e.target.reset();
-            renderAdminBannerLists(); await saveConfigToCloud(); showToast('Static image saved!', 'success');
+            renderAdminBannerLists(); markDraftDirty(); showToast('Static image saved to draft!', 'info');
         };
 
         window.previewHeroSlideFile = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { heroSlideUploadBuffer = ev.target.result; document.getElementById('hero-file-label').textContent = f.name; }; r.readAsDataURL(f); };
-        window.handleAddHeroSlide = async (e) => {
+        window.handleAddHeroSlide = (e) => {
             e.preventDefault();
             const title = document.getElementById('hero-title').value.trim();
             const im = heroSlideUploadBuffer || document.getElementById('hero-url').value.trim() || 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=1400&q=85';
             heroSlides.unshift({ id: 'HS-' + Date.now(), title, badge: document.getElementById('hero-badge').value.trim(), desc: document.getElementById('hero-desc').value.trim(), priceText: document.getElementById('hero-price').value.trim(), category: 'All', image: im });
-            heroSlideUploadBuffer = ''; document.getElementById('hero-file-label').textContent = 'Choose from Device'; e.target.reset(); renderAdminBannerLists(); await saveConfigToCloud(); showToast('Hero banner added!', 'success');
+            heroSlideUploadBuffer = ''; document.getElementById('hero-file-label').textContent = 'Choose from Device'; e.target.reset();
+            renderAdminBannerLists(); markDraftDirty(); showToast('Hero banner saved to draft!', 'info');
         };
-        window.deleteHeroSlide = async (id) => { heroSlides = heroSlides.filter(s => s.id !== id); renderAdminBannerLists(); await saveConfigToCloud(); };
+        window.deleteHeroSlide = (id) => { heroSlides = heroSlides.filter(s => s.id !== id); renderAdminBannerLists(); markDraftDirty(); };
 
         window.handleUploadedFiles = (e) => { window.uploadedImagesBuffer = []; Array.from(e.target.files || []).forEach(f => { const r = new FileReader(); r.onload = ev => { window.uploadedImagesBuffer.push(ev.target.result); document.getElementById('uploaded-preview-count').textContent = `${window.uploadedImagesBuffer.length} image(s) ready`; }; r.readAsDataURL(f); }); };
 
@@ -707,7 +847,7 @@
             showToast('English A-Z specs generated!', 'success');
         };
 
-        window.handleAddProduct = async (e) => {
+        window.handleAddProduct = (e) => {
             e.preventDefault();
             const name = document.getElementById('prod-name').value.trim();
             const model = document.getElementById('prod-model').value.trim();
@@ -721,20 +861,13 @@
             const productObj = { id, name, model, category: cat, price, oldPrice: Math.round(price * 1.08), stock, images, description: document.getElementById('prod-desc').value.trim(), specs: document.getElementById('prod-specs').value.split('\n').map(s => s.trim()).filter(Boolean), warranty: document.getElementById('prod-warranty').value.trim() };
 
             products.unshift(productObj);
-            saveLocalCache();
-            renderAll();
-
-            if (rtdb) {
-                try { await set(ref(rtdb, `products/${id}`), productObj); }
-                catch (err) { console.error(err); showToast('Local saved, RTDB write failed!', 'warning'); }
-            }
-
             if (document.getElementById('prod-feature-hero').checked) {
                 heroSlides.unshift({ id: 'HS-' + Date.now(), badge: `New • ${cat}`, title: name, desc: productObj.description, priceText: formatBDT(price), category: cat, image: images[0] });
-                await saveConfigToCloud();
             }
             window.uploadedImagesBuffer = []; document.getElementById('uploaded-preview-count').textContent = ''; e.target.reset();
-            showToast('Product published!', 'success'); switchAdminTab('manage-products');
+            renderAll(); markDraftDirty();
+            showToast('Product saved to draft! Click "Publish Changes" to go live.', 'info');
+            switchAdminTab('manage-products');
         };
 
         window.openEditProductModal = (id) => {
@@ -744,43 +877,33 @@
             document.getElementById('edit-product-modal').classList.remove('hidden'); document.getElementById('edit-product-modal').classList.add('flex');
         };
         window.closeEditProductModal = () => { document.getElementById('edit-product-modal').classList.add('hidden'); document.getElementById('edit-product-modal').classList.remove('flex'); };
-        window.handleSaveEditedProduct = async (e) => {
+        window.handleSaveEditedProduct = (e) => {
             e.preventDefault();
             const id = document.getElementById('edit-prod-id').value;
-            const upd = {
-                name: document.getElementById('edit-prod-name').value.trim(),
-                model: document.getElementById('edit-prod-model').value.trim(),
-                price: Number(document.getElementById('edit-prod-price').value),
-                stock: Number(document.getElementById('edit-prod-stock').value),
-                images: document.getElementById('edit-prod-images').value.split('\n').map(u => u.trim()).filter(Boolean),
-                description: document.getElementById('edit-prod-desc').value.trim(),
-                specs: document.getElementById('edit-prod-specs').value.split('\n').map(s => s.trim()).filter(Boolean),
-                warranty: document.getElementById('edit-prod-warranty').value.trim()
-            };
             const target = products.find(x => x.id === id);
-            if (target) Object.assign(target, upd);
-            saveLocalCache();
-            renderAll();
-
-            if (rtdb) {
-                try { await update(ref(rtdb, `products/${id}`), upd); }
-                catch (err) { console.error(err); showToast('Local saved, RTDB update failed!', 'warning'); }
+            if (target) {
+                Object.assign(target, {
+                    name: document.getElementById('edit-prod-name').value.trim(),
+                    model: document.getElementById('edit-prod-model').value.trim(),
+                    price: Number(document.getElementById('edit-prod-price').value),
+                    stock: Number(document.getElementById('edit-prod-stock').value),
+                    images: document.getElementById('edit-prod-images').value.split('\n').map(u => u.trim()).filter(Boolean),
+                    description: document.getElementById('edit-prod-desc').value.trim(),
+                    specs: document.getElementById('edit-prod-specs').value.split('\n').map(s => s.trim()).filter(Boolean),
+                    warranty: document.getElementById('edit-prod-warranty').value.trim()
+                });
             }
-            closeEditProductModal(); showToast('Product updated!', 'success');
+            renderAll(); closeEditProductModal(); markDraftDirty();
+            showToast('Updated in draft! Click Publish Changes.', 'info');
         };
 
-        window.delProd = async (id) => {
+        window.delProd = (id) => {
             products = products.filter(x => x.id !== id);
-            saveLocalCache();
-            renderAll();
-            if (rtdb) {
-                try { await remove(ref(rtdb, `products/${id}`)); } catch (err) { console.error(err); }
-            }
-            showToast('Deleted', 'info');
+            renderAll(); markDraftDirty();
+            showToast('Removed from draft. Click Publish Changes.', 'info');
         };
         window.chgStatus = async (id, st) => {
             const o = orders.find(x => x.id === id); if (o) o.status = st;
-            saveLocalCache();
             renderAll();
             if (rtdb) {
                 try { await update(ref(rtdb, `orders/${id}`), { status: st }); } catch (err) { console.error(err); }
@@ -792,14 +915,13 @@
             const pName = provider === 'bkash' ? 'বিকাশ (bKash)' : 'নগদ (Nagad)';
             const type = document.getElementById(`set-${provider}-type`).value;
             const num = document.getElementById(`set-${provider}-num`).value.trim() || '017XXXXXXXX';
-            const text = type === 'Agent'
-                ? `১. আপনার ${pName} অ্যাপ থেকে "Cash Out" অপশনে যান।\n২. এজেন্ট নাম্বার: ${num} লিখুন।\n৩. মোট টাকা দিয়ে পিন দিয়ে পেমেন্ট সম্পন্ন করুন।\n৪. আপনার ${pName} নাম্বার ও Transaction ID (TrxID) নিচে লিখে অর্ডার সাবমিট করুন।`
-                : `১. আপনার ${pName} অ্যাপ থেকে "Send Money" অপশনে যান।\n২. পার্সোনাল নাম্বার: ${num} লিখুন।\n৩. মোট টাকা দিয়ে পিন দিয়ে পেমেন্ট সম্পন্ন করুন।\n৪. আপনার ${pName} নাম্বার ও Transaction ID (TrxID) নিচে লিখে অর্ডার সাবমিট করুন।`;
+            const action = type === 'Merchant' ? 'Make Payment' : type === 'Agent' ? 'Cash Out' : 'Send Money';
+            const text = `১. আপনার ${pName} অ্যাপ থেকে "${action}" অপশনে যান।\n২. নাম্বার: ${num} কপি করে মোট টাকা পাঠান।\n৩. পেমেন্টের স্ক্রিনশট আপলোড করুন এবং Transaction ID (TrxID) নিচে লিখে অর্ডার সাবমিট করুন।`;
             setVal(`set-${provider}-inst`, text);
             showToast(`${provider.toUpperCase()} Bangla instruction generated!`, 'success');
         };
 
-        window.handleSaveSettings = async (e) => {
+        window.handleSaveSettings = (e) => {
             e.preventDefault();
             settings = {
                 offerBanner: document.getElementById('set-offer').value.trim(),
@@ -809,17 +931,50 @@
                 email: document.getElementById('set-email').value.trim(),
                 fbUrl: document.getElementById('set-fb').value.trim(),
                 waNumber: document.getElementById('set-wa').value.trim(),
+                cod: {
+                    advanceType: document.getElementById('cod-adv-type').value,
+                    advanceAmount: Number(document.getElementById('cod-adv-amount').value || 0),
+                    instruction: document.getElementById('cod-instruction').value.trim()
+                },
+                texts: {
+                    siteName: document.getElementById('txt-site-name').value.trim(),
+                    siteTagline: document.getElementById('txt-site-tagline').value.trim(),
+                    searchPlaceholder: document.getElementById('txt-search-placeholder').value.trim(),
+                    trackBtnText: document.getElementById('txt-track-btn').value.trim(),
+                    cartBtnText: document.getElementById('txt-cart-btn').value.trim(),
+                    staticBadgeText: document.getElementById('txt-static-badge').value.trim(),
+                    sectionTitle: document.getElementById('txt-section-title').value.trim(),
+                    contactHeading: document.getElementById('txt-contact-heading').value.trim(),
+                    connectHeading: document.getElementById('txt-connect-heading').value.trim(),
+                    copyright: document.getElementById('txt-copyright').value.trim(),
+                    footerDesc: document.getElementById('txt-footer-desc').value.trim()
+                },
                 emi: {
                     3: { dp: Number(document.getElementById('emi-dp-3').value), sc: Number(document.getElementById('emi-sc-3').value) },
                     6: { dp: Number(document.getElementById('emi-dp-6').value), sc: Number(document.getElementById('emi-sc-6').value) },
                     12: { dp: Number(document.getElementById('emi-dp-12').value), sc: Number(document.getElementById('emi-sc-12').value) }
                 },
                 mfs: {
-                    bkash: { number: document.getElementById('set-bkash-num').value.trim(), type: document.getElementById('set-bkash-type').value, logo: document.getElementById('set-bkash-logo').value.trim(), instruction: document.getElementById('set-bkash-inst').value.trim() },
-                    nagad: { number: document.getElementById('set-nagad-num').value.trim(), type: document.getElementById('set-nagad-type').value, logo: document.getElementById('set-nagad-logo').value.trim(), instruction: document.getElementById('set-nagad-inst').value.trim() }
+                    bkash: {
+                        number: document.getElementById('set-bkash-num').value.trim(),
+                        type: document.getElementById('set-bkash-type').value,
+                        apiMode: document.getElementById('set-bkash-apimode').value,
+                        apiKey: document.getElementById('set-bkash-apikey').value.trim(),
+                        logo: document.getElementById('set-bkash-logo').value.trim(),
+                        instruction: document.getElementById('set-bkash-inst').value.trim()
+                    },
+                    nagad: {
+                        number: document.getElementById('set-nagad-num').value.trim(),
+                        type: document.getElementById('set-nagad-type').value,
+                        apiMode: document.getElementById('set-nagad-apimode').value,
+                        apiKey: document.getElementById('set-nagad-apikey').value.trim(),
+                        logo: document.getElementById('set-nagad-logo').value.trim(),
+                        instruction: document.getElementById('set-nagad-inst').value.trim()
+                    }
                 }
             };
-            populateSettingsForm(); await saveConfigToCloud(); showToast('All settings saved live!', 'success');
+            populateSettingsForm(); markDraftDirty();
+            showToast('Settings saved to draft! Click "Publish Changes" to go live.', 'info');
         };
 
         window.openInvoice = (id) => {
@@ -839,12 +994,14 @@
         window.importBackupJSON = (e) => {
             const f = e.target.files?.[0]; if (!f) return;
             const r = new FileReader();
-            r.onload = async ev => {
+            r.onload = ev => {
                 try {
                     const d = JSON.parse(ev.target.result);
-                    if (d.settings) settings = d.settings; if (d.products) products = d.products; if (d.orders) orders = d.orders;
+                    if (d.settings) settings = { ...settings, ...d.settings, cod: { ...settings.cod, ...(d.settings.cod || {}) }, texts: { ...settings.texts, ...(d.settings.texts || {}) } };
+                    if (d.products) products = d.products; if (d.orders) orders = d.orders;
                     if (d.heroSlides) heroSlides = d.heroSlides; if (d.squareSlides) squareSlides = d.squareSlides; if (d.staticBottomImage) staticBottomImage = d.staticBottomImage;
-                    populateSettingsForm(); renderAdminBannerLists(); renderAll(); await saveConfigToCloud(); showToast('Backup restored!', 'success');
+                    populateSettingsForm(); renderAdminBannerLists(); renderAll(); markDraftDirty();
+                    showToast('Backup loaded to draft! Click Publish Changes.', 'info');
                 } catch { showToast('Invalid JSON file', 'warning'); }
             };
             r.readAsText(f);
