@@ -213,7 +213,7 @@
                             <div><label class="block text-xs font-semibold mb-1">Stock *</label><input type="number" id="prod-stock" required min="0" value="10" class="w-full px-3 py-2 rounded-xl border text-sm"></div>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div><label class="block text-xs font-semibold mb-1">Image URLs (one per line)</label><textarea id="prod-images" rows="2" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
+                            <div><label class="block text-xs font-semibold mb-1">Product Image URLs (one per line)</label><textarea id="prod-images" rows="2" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
                             <div>
                                 <label class="block text-xs font-semibold mb-1">Product Images (Device Upload)</label>
                                 <label class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold cursor-pointer">
@@ -227,15 +227,35 @@
                             <div><h4 class="font-bold text-slateDark text-xs sm:text-sm"><i class="fa-solid fa-wand-magic-sparkles text-violet-600 mr-1"></i> AI Auto-Generate English A-Z Specs</h4><p class="text-[11px] text-slate-600">Generates detailed English description, full technical specifications & warranty.</p></div>
                             <button type="button" onclick="generateProductDetailsWithAI()" class="ai-btn-gradient text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow shrink-0"><i class="fa-solid fa-sparkles mr-1"></i> Generate English Specs</button>
                         </div>
-                        <div><label class="block text-xs font-semibold mb-1">Description</label><textarea id="prod-desc" rows="2" class="w-full px-3 py-2 rounded-xl border text-sm"></textarea></div>
-                        <div><label class="block text-xs font-semibold mb-1">Specifications (one per line)</label><textarea id="prod-specs" rows="5" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
+
+                        <!-- Description Text + Long Feature Banner Image Upload -->
+                        <div class="space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                            <label class="block text-xs font-bold text-slateDark">Product Description (Text + Optional Feature Banner Images)</label>
+                            <textarea id="prod-desc" rows="3" placeholder="Write product description here..." class="w-full px-3 py-2 rounded-xl border bg-white text-sm"></textarea>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                <div>
+                                    <label class="block text-[11px] font-semibold mb-1 text-slate-600">Description Image URLs (one per line)</label>
+                                    <textarea id="prod-desc-image-urls" rows="2" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border bg-white text-xs"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold mb-1 text-slate-600">Upload Description Image(s) from Device</label>
+                                    <label class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer">
+                                        <i class="fa-solid fa-image"></i> Choose Description Image(s)
+                                        <input type="file" id="prod-desc-files" accept="image/*" multiple onchange="handleDescImageFiles(event)" class="hidden">
+                                    </label>
+                                    <div id="desc-uploaded-count" class="text-[11px] text-emerald-700 mt-1"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div><label class="block text-xs font-semibold mb-1">Specifications (one per line or copy-paste official table)</label><textarea id="prod-specs" rows="5" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
                         <div><label class="block text-xs font-semibold mb-1">Warranty</label><input type="text" id="prod-warranty" class="w-full px-3 py-2 rounded-xl border text-sm"></div>
                         <label class="flex items-center gap-2.5 bg-slate-900 text-white p-3.5 rounded-xl cursor-pointer">
                             <input type="checkbox" id="prod-feature-hero" class="w-4 h-4 accent-marcel">
                             <div class="text-xs font-bold"><i class="fa-solid fa-star text-yellow-400 mr-1"></i> Also feature this product in the Main Hero Banner</div>
                         </label>
                         <div class="flex justify-end gap-2 pt-2 border-t">
-                            <button type="reset" onclick="uploadedImagesBuffer=[]; document.getElementById('uploaded-preview-count').textContent='';" class="px-4 py-2 rounded-xl border text-xs font-semibold">Reset</button>
+                            <button type="reset" onclick="uploadedImagesBuffer=[]; descImagesBuffer=[]; document.getElementById('uploaded-preview-count').textContent=''; document.getElementById('desc-uploaded-count').textContent='';" class="px-4 py-2 rounded-xl border text-xs font-semibold">Reset</button>
                             <button type="submit" class="px-5 py-2 rounded-xl bg-marcel hover:bg-marcel-dark text-white text-xs sm:text-sm font-bold shadow">Save Product to Draft</button>
                         </div>
                     </form>
@@ -337,16 +357,29 @@
                             </div>
                         </div>
 
+                        <!-- EMI Control (Full Form Labels) -->
                         <div class="pt-3 border-t space-y-2">
-                            <div class="font-bold text-indigo-700"><i class="fa-solid fa-calculator mr-1"></i> EMI Control (3, 6, 12 Months Down Payment % &amp; Service Charge %)</div>
-                            <div class="grid grid-cols-3 gap-2 text-xs">
-                                <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200"><div class="font-bold mb-1">3 Months</div>DP % <input id="emi-dp-3" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white">SC % <input id="emi-sc-3" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white"></div>
-                                <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200"><div class="font-bold mb-1">6 Months</div>DP % <input id="emi-dp-6" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white">SC % <input id="emi-sc-6" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white"></div>
-                                <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-200"><div class="font-bold mb-1">12 Months</div>DP % <input id="emi-dp-12" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white">SC % <input id="emi-sc-12" type="number" class="w-full mt-0.5 px-2 py-1 border rounded bg-white"></div>
+                            <div class="font-bold text-indigo-700"><i class="fa-solid fa-calculator mr-1"></i> EMI Control (3, 6, 12 Months Down Payment &amp; Service Charge)</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200 space-y-2">
+                                    <div class="font-extrabold text-indigo-900 text-sm">3 Months</div>
+                                    <div><label class="block font-semibold text-indigo-800 mb-0.5">Down Payment (%)</label><input id="emi-dp-3" type="number" class="w-full px-2.5 py-1.5 border rounded-lg bg-white"></div>
+                                    <div><label class="block font-semibold text-indigo-800 mb-0.5">Service Charge (%)</label><input id="emi-sc-3" type="number" class="w-full px-2.5 py-1.5 border rounded-lg bg-white"></div>
+                                </div>
+                                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200 space-y-2">
+                                    <div class="font-extrabold text-indigo-900 text-sm">6 Months</div>
+                                    <div><label class="block font-semibold text-indigo-800 mb-0.5">Down Payment (%)</label><input id="emi-dp-6" type="number" class="w-full px-2.5 py-1.5 border rounded-lg bg-white"></div>
+                                    <div><label class="block font-semibold text-indigo-800 mb-0.5">Service Charge (%)</label><input id="emi-sc-6" type="number" class="w-full px-2.5 py-1.5 border rounded-lg bg-white"></div>
+                                </div>
+                                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200 space-y-2">
+                                    <div class="font-extrabold text-indigo-900 text-sm">12 Months</div>
+                                    <div><label class="block font-semibold text-indigo-800 mb-0.5">Down Payment (%)</label><input id="emi-dp-12" type="number" class="w-full px-2.5 py-1.5 border rounded-lg bg-white"></div>
+                                    <div><label class="block font-semibold text-indigo-800 mb-0.5">Service Charge (%)</label><input id="emi-sc-12" type="number" class="w-full px-2.5 py-1.5 border rounded-lg bg-white"></div>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- bKash & Nagad Settings (Personal / Agent / Merchant + Future API Ready) -->
+                        <!-- bKash & Nagad Settings -->
                         <div class="pt-3 border-t grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                             <div class="bg-pink-50 border border-pink-200 p-3 rounded-xl space-y-2">
                                 <div class="font-bold text-pink-700 flex justify-between"><span>bKash Settings</span><button type="button" onclick="generateBanglaMfsInstruction('bkash')" class="underline text-[11px]">AI বাংলা ইন্সট্রাকশন</button></div>
@@ -363,9 +396,9 @@
                                     </select>
                                 </div>
                                 <input id="set-bkash-apikey" placeholder="bKash API Key / Endpoint (optional)" class="w-full px-2.5 py-1.5 rounded border bg-white">
-                                <div class="flex gap-1.5">
-                                    <input id="set-bkash-logo" placeholder="bKash Logo URL" class="flex-1 px-2.5 py-1.5 rounded border bg-white">
-                                    <label class="px-2.5 py-1.5 rounded border bg-white font-bold cursor-pointer">Device<input type="file" accept="image/*" onchange="uploadSingleImageToInput(event, 'set-bkash-logo')" class="hidden"></label>
+                                <div class="flex gap-1.5 items-center">
+                                    <input id="set-bkash-logo" placeholder="bKash Logo URL or Upload" class="flex-1 px-2.5 py-1.5 rounded border bg-white">
+                                    <label class="px-2.5 py-1.5 rounded border bg-white font-bold cursor-pointer hover:bg-slate-50">Device<input type="file" accept="image/*" onchange="uploadSingleImageToInput(event, 'set-bkash-logo')" class="hidden"></label>
                                 </div>
                                 <textarea id="set-bkash-inst" rows="3" placeholder="Bangla payment instructions..." class="w-full px-2.5 py-1.5 rounded border bg-white"></textarea>
                             </div>
@@ -384,9 +417,9 @@
                                     </select>
                                 </div>
                                 <input id="set-nagad-apikey" placeholder="Nagad API Key / Endpoint (optional)" class="w-full px-2.5 py-1.5 rounded border bg-white">
-                                <div class="flex gap-1.5">
-                                    <input id="set-nagad-logo" placeholder="Nagad Logo URL" class="flex-1 px-2.5 py-1.5 rounded border bg-white">
-                                    <label class="px-2.5 py-1.5 rounded border bg-white font-bold cursor-pointer">Device<input type="file" accept="image/*" onchange="uploadSingleImageToInput(event, 'set-nagad-logo')" class="hidden"></label>
+                                <div class="flex gap-1.5 items-center">
+                                    <input id="set-nagad-logo" placeholder="Nagad Logo URL or Upload" class="flex-1 px-2.5 py-1.5 rounded border bg-white">
+                                    <label class="px-2.5 py-1.5 rounded border bg-white font-bold cursor-pointer hover:bg-slate-50">Device<input type="file" accept="image/*" onchange="uploadSingleImageToInput(event, 'set-nagad-logo')" class="hidden"></label>
                                 </div>
                                 <textarea id="set-nagad-inst" rows="3" placeholder="Bangla payment instructions..." class="w-full px-2.5 py-1.5 rounded border bg-white"></textarea>
                             </div>
@@ -436,7 +469,7 @@
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="text-xs font-semibold">Image URLs (one per line)</label>
+                        <label class="text-xs font-semibold">Product Image URLs (one per line)</label>
                         <label class="text-xs font-bold text-marcel cursor-pointer hover:underline">
                             <i class="fa-solid fa-folder-open mr-1"></i> Choose from Device
                             <input type="file" accept="image/*" multiple onchange="appendDeviceImagesToTextarea(event, 'edit-prod-images')" class="hidden">
@@ -444,7 +477,17 @@
                     </div>
                     <textarea id="edit-prod-images" rows="2" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea>
                 </div>
-                <div><label class="block text-xs font-semibold mb-1">Description</label><textarea id="edit-prod-desc" rows="2" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
+                <div><label class="block text-xs font-semibold mb-1">Description Text</label><textarea id="edit-prod-desc" rows="2" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold">Description Feature Banner Images (one per line)</label>
+                        <label class="text-xs font-bold text-indigo-600 cursor-pointer hover:underline">
+                            <i class="fa-solid fa-image mr-1"></i> Choose Description Image(s)
+                            <input type="file" accept="image/*" multiple onchange="appendDeviceImagesToTextarea(event, 'edit-prod-desc-images')" class="hidden">
+                        </label>
+                    </div>
+                    <textarea id="edit-prod-desc-images" rows="2" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea>
+                </div>
                 <div><label class="block text-xs font-semibold mb-1">Specifications (one per line)</label><textarea id="edit-prod-specs" rows="4" class="w-full px-3 py-2 rounded-xl border text-xs"></textarea></div>
                 <div><label class="block text-xs font-semibold mb-1">Warranty</label><input type="text" id="edit-prod-warranty" class="w-full px-3 py-2 rounded-xl border text-xs"></div>
                 <div class="flex justify-end gap-2 pt-2">
@@ -606,6 +649,7 @@
         };
         let products = [], orders = [], heroSlides = [], squareSlides = [], staticBottomImage = 'https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=80';
         window.uploadedImagesBuffer = [];
+        window.descImagesBuffer = [];
         let squareUploadBuffer = [], staticBottomUploadBuffer = '', heroSlideUploadBuffer = '';
 
         const LOCAL_KEY = 'ct_rtdb_cache_v1';
@@ -831,6 +875,7 @@
         window.deleteHeroSlide = (id) => { heroSlides = heroSlides.filter(s => s.id !== id); renderAdminBannerLists(); markDraftDirty(); };
 
         window.handleUploadedFiles = (e) => { window.uploadedImagesBuffer = []; Array.from(e.target.files || []).forEach(f => { const r = new FileReader(); r.onload = ev => { window.uploadedImagesBuffer.push(ev.target.result); document.getElementById('uploaded-preview-count').textContent = `${window.uploadedImagesBuffer.length} image(s) ready`; }; r.readAsDataURL(f); }); };
+        window.handleDescImageFiles = (e) => { window.descImagesBuffer = []; Array.from(e.target.files || []).forEach(f => { const r = new FileReader(); r.onload = ev => { window.descImagesBuffer.push(ev.target.result); document.getElementById('desc-uploaded-count').textContent = `${window.descImagesBuffer.length} description image(s) ready`; }; r.readAsDataURL(f); }); };
 
         window.generateProductDetailsWithAI = () => {
             const name = document.getElementById('prod-name').value.trim();
@@ -857,14 +902,25 @@
             const urls = document.getElementById('prod-images').value.split('\n').map(u => u.trim()).filter(Boolean);
             const images = [...window.uploadedImagesBuffer, ...urls];
             if (!images.length) images.push('https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=900&q=80');
+            const descUrls = document.getElementById('prod-desc-image-urls').value.split('\n').map(u => u.trim()).filter(Boolean);
+            const descriptionImages = [...window.descImagesBuffer, ...descUrls];
             const id = 'MRC-' + Date.now();
-            const productObj = { id, name, model, category: cat, price, oldPrice: Math.round(price * 1.08), stock, images, description: document.getElementById('prod-desc').value.trim(), specs: document.getElementById('prod-specs').value.split('\n').map(s => s.trim()).filter(Boolean), warranty: document.getElementById('prod-warranty').value.trim() };
+            const productObj = {
+                id, name, model, category: cat, price, oldPrice: Math.round(price * 1.08), stock,
+                images, descriptionImages,
+                description: document.getElementById('prod-desc').value.trim(),
+                specs: document.getElementById('prod-specs').value.split('\n').map(s => s.trim()).filter(Boolean),
+                warranty: document.getElementById('prod-warranty').value.trim()
+            };
 
             products.unshift(productObj);
             if (document.getElementById('prod-feature-hero').checked) {
                 heroSlides.unshift({ id: 'HS-' + Date.now(), badge: `New • ${cat}`, title: name, desc: productObj.description, priceText: formatBDT(price), category: cat, image: images[0] });
             }
-            window.uploadedImagesBuffer = []; document.getElementById('uploaded-preview-count').textContent = ''; e.target.reset();
+            window.uploadedImagesBuffer = []; window.descImagesBuffer = [];
+            document.getElementById('uploaded-preview-count').textContent = '';
+            document.getElementById('desc-uploaded-count').textContent = '';
+            e.target.reset();
             renderAll(); markDraftDirty();
             showToast('Product saved to draft! Click "Publish Changes" to go live.', 'info');
             switchAdminTab('manage-products');
@@ -873,7 +929,11 @@
         window.openEditProductModal = (id) => {
             const p = products.find(x => x.id === id); if (!p) return;
             setVal('edit-prod-id', p.id); setVal('edit-prod-name', p.name); setVal('edit-prod-model', p.model); setVal('edit-prod-price', p.price); setVal('edit-prod-stock', p.stock);
-            setVal('edit-prod-images', (p.images || []).join('\n')); setVal('edit-prod-desc', p.description); setVal('edit-prod-specs', (p.specs || []).join('\n')); setVal('edit-prod-warranty', p.warranty);
+            setVal('edit-prod-images', (p.images || []).join('\n'));
+            setVal('edit-prod-desc', p.description);
+            setVal('edit-prod-desc-images', (p.descriptionImages || []).join('\n'));
+            setVal('edit-prod-specs', (p.specs || []).join('\n'));
+            setVal('edit-prod-warranty', p.warranty);
             document.getElementById('edit-product-modal').classList.remove('hidden'); document.getElementById('edit-product-modal').classList.add('flex');
         };
         window.closeEditProductModal = () => { document.getElementById('edit-product-modal').classList.add('hidden'); document.getElementById('edit-product-modal').classList.remove('flex'); };
@@ -889,6 +949,7 @@
                     stock: Number(document.getElementById('edit-prod-stock').value),
                     images: document.getElementById('edit-prod-images').value.split('\n').map(u => u.trim()).filter(Boolean),
                     description: document.getElementById('edit-prod-desc').value.trim(),
+                    descriptionImages: document.getElementById('edit-prod-desc-images').value.split('\n').map(u => u.trim()).filter(Boolean),
                     specs: document.getElementById('edit-prod-specs').value.split('\n').map(s => s.trim()).filter(Boolean),
                     warranty: document.getElementById('edit-prod-warranty').value.trim()
                 });
